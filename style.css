@@ -426,6 +426,17 @@ ul { margin: 0; padding: 0; list-style: none; }
   .showcase-actions .btn, .hero-actions .btn { flex: 1 1 100%; }
   .bottom-inner { justify-content: center; text-align: center; }
 }
+.client {
+  overflow: hidden; /* لقص زوايا الصورة الزائدة لتأخذ شكل انحناء المربع */
+}
+
+.client img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* أهم خاصية: تملأ المربع بالكامل دون تمطيط الصورة */
+  display: block;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
