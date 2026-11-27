@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color palettes — أنظمة الألوان المتناغمة 60/30/10</title>
+  <meta name="description" content="موقع تفاعلي لاستعراض وتجربة أنظمة الألوان المتناغمة وفق قاعدة 60% أساسي، 30% ثانوي، 10% لافت، مع أكواد HEX قابلة للنسخ ونماذج منتجات واقعية.">
+  <meta name="theme-color" content="#F7F8FA">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+  <!-- أيقونات SVG مشتركة -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M17 7 7 17M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.6-1.2-1.8-1.2-3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z" fill="currentColor"/></symbol>
+  </svg>
+
+  <!-- ============ الترويسة ============ -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#hero" aria-label="Color palettes — الرئيسية">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name" dir="ltr">Color palettes</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="التنقل الرئيسي">
+        <a href="#hero">الرئيسية</a>
+        <a href="#rule">قاعدة 60/30/10</a>
+        <a href="#showcase">الأنظمة اللونية</a>
+        <a href="#client">عن العميل</a>
+      </nav>
+
+      <a class="btn btn-accent header-cta" href="#showcase">استكشف الألوان</a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+    <!-- شريط النسب 60/30/10 يتبع النظام المختار -->
+    <div class="ratio-strip" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ 1) صفحة الهبوط ============ -->
+    <section class="hero section" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="pill">
+            <span class="pill-dot" aria-hidden="true"></span>
+            مختبر التوازن اللوني • <span dir="ltr">Abdlkareem Soufi</span>
+          </span>
+
+          <h1 class="hero-title">
+            اكتشف سحر التناغم اللوني بقاعدة
+            <span class="ratio-text" dir="ltr">60 / 30 / 10</span>
+          </h1>
+
+          <p class="lead">
+            <strong dir="ltr">Color palettes</strong> أداة تفاعلية تُريك كيف تتوزع الألوان في التصميم الناجح:
+            لون أساسي هادئ يحمل المشهد، ولون ثانوي يدعمه، ولمسة لافتة تقود العين إلى ما يهم.
+            جرّب ستة أنظمة جاهزة على منتجات حقيقية، وانسخ أكواد <span dir="ltr">HEX</span> بنقرة واحدة.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-accent btn-lg" href="#showcase">
+              <svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>
+              استكشف الأنظمة اللونية
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#rule">لماذا 60/30/10؟</a>
+          </div>
+        </div>
+
+        <!-- بطاقة النسب الحيّة (تُملأ عبر JS) -->
+        <article class="rule-card card" aria-labelledby="rule-card-title">
+          <header class="rule-card-head">
+            <h2 id="rule-card-title">معادلة التوازن البصري</h2>
+            <p>اضغط أي لون لنسخ كوده</p>
+          </header>
+          <div class="rule-stack" id="rule-stack" role="group" aria-label="توزيع الألوان 60 و30 و10"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ شرح القاعدة ============ -->
+    <section class="section section-tint" id="rule">
+      <div class="container">
+        <header class="section-head">
+          <h2>ما هي قاعدة 60/30/10؟</h2>
+          <p>طريقة بسيطة لتوزيع اللون في أي واجهة أو منتج أو هوية بصرية، تمنحك توازناً دون عناء.</p>
+        </header>
+
+        <div class="rule-grid">
+          <article class="card rule-item">
+            <span class="rule-num rule-num--dominant" dir="ltr">60%</span>
+            <h3>اللون الأساسي</h3>
+            <p>الخلفيات والمساحات الكبيرة. يمنح التصميم مزاجه العام ويريح العين، لذلك يُفضَّل أن يكون هادئاً.</p>
+          </article>
+          <article class="card rule-item">
+            <span class="rule-num rule-num--secondary" dir="ltr">30%</span>
+            <h3>اللون الثانوي</h3>
+            <p>البطاقات والأقسام والعناصر الداعمة. يصنع التباين مع الأساسي ويضيف عمقاً وتنظيماً.</p>
+          </article>
+          <article class="card rule-item">
+            <span class="rule-num rule-num--accent" dir="ltr">10%</span>
+            <h3>اللون اللافت</h3>
+            <p>الأزرار والروابط والتفاصيل الصغيرة. مساحته محدودة، لكنه يقود الانتباه نحو الإجراء المطلوب.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 2) اختيار الألوان والصور ============ -->
+    <section class="section" id="showcase">
+      <div class="container">
+        <header class="section-head">
+          <h2>المعرض التفاعلي للأنظمة اللونية</h2>
+          <p>اختر نظاماً لتتغير ألوان الموقع بالكامل وتظهر صورة المنتج المطابقة له.</p>
+        </header>
+
+        <!-- تبويبات الأنظمة -->
+        <div class="tablist" id="palette-tablist" role="tablist" aria-label="اختر نظام الألوان"></div>
+
+        <!-- لوحة العرض -->
+        <article class="card showcase" id="showcase-panel" role="tabpanel" tabindex="0">
+          <figure class="showcase-figure">
+            <div class="showcase-image-wrap">
+              <img id="showcase-image" src="images/palette-white-blue-red.jpg" alt="" width="992" height="1071">
+              <span class="badge" id="showcase-badge">نموذج تطبيقي</span>
+            </div>
+            <figcaption id="showcase-product" class="figure-caption"></figcaption>
+          </figure>
+
+          <div class="showcase-details">
+            <div class="showcase-heading">
+              <h3 id="showcase-title"></h3>
+              <p id="showcase-description"></p>
+            </div>
+
+            <!-- شريط النسب -->
+            <div class="ratio-block">
+              <div class="ratio-block-head">
+                <span>شريط النسب اللونية</span>
+                <span dir="ltr" class="mono">60% / 30% / 10%</span>
+              </div>
+              <div class="ratio-bar" id="ratio-bar" dir="ltr" role="group" aria-label="شريط النسب اللونية"></div>
+            </div>
+
+            <!-- بطاقات الألوان -->
+            <div class="swatches" id="swatches"></div>
+
+            <!-- معاينة واجهة مصغّرة -->
+            <div class="mini-ui" aria-label="معاينة واجهة مصغّرة بالنظام المختار">
+              <div class="mini-ui-bar"><span class="mini-ui-dot"></span><span class="mini-ui-line"></span></div>
+              <div class="mini-ui-body">
+                <div class="mini-ui-card">
+                  <span class="mini-ui-title">عنوان البطاقة</span>
+                  <span class="mini-ui-text">نص توضيحي بسيط على السطح الثانوي.</span>
+                </div>
+                <button class="mini-ui-btn" type="button" id="mini-ui-btn">زر تجريبي</button>
+              </div>
+            </div>
+
+            <div class="showcase-actions">
+              <button class="btn btn-accent" type="button" id="copy-css-btn">
+                <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>
+                نسخ متغيرات CSS
+              </button>
+              <button class="btn btn-ghost" type="button" id="copy-all-btn">
+                <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                نسخ الأكواد الثلاثة
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- جميع الأنظمة -->
+        <div class="all-palettes">
+          <h3>جميع الأنظمة اللونية الستة</h3>
+          <div class="palette-grid" id="palette-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3) العميل ============ -->
+    <section class="section section-tint" id="client">
+      <div class="container container-narrow">
+        <article class="card client-card">
+          <div class="client-avatar" aria-hidden="true" dir="ltr">AS</div>
+          <div class="client-body">
+            <span class="eyebrow">صاحب المشروع والعميل</span>
+            <h2 dir="ltr" class="client-name">Abdlkareem Soufi</h2>
+            <p>
+              مهتم بتنسيق الألوان وبناء الأنظمة البصرية المتوازنة للمنتجات والعلامات التجارية.
+              يعتمد أسلوبه البصري على ثلاثة أسس: توزيع لوني مدروس بقاعدة 60/30/10، وعرض المنتج في سياق واقعي،
+              وتباين واضح يضمن قراءة مريحة مهما تغيّرت الألوان.
+            </p>
+            <ul class="client-traits">
+              <li>توازن لوني مدروس</li>
+              <li>نماذج منتجات واقعية</li>
+              <li>تباين وقراءة مريحة</li>
+            </ul>
+            <a class="btn btn-accent" href="https://www.facebook.com/share/1CN6oNKAGw/" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg>
+              زيارة صفحة فيسبوك
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 4) التذييل ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-about">
+        <a class="brand" href="#hero">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name" dir="ltr">Color palettes</span>
+        </a>
+        <p>مرجع عربي تفاعلي لاستعراض وتطبيق أنظمة الألوان المتناغمة بنسبة 60% / 30% / 10% لصالح <span dir="ltr">Abdlkareem Soufi</span>.</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="روابط التذييل">
+        <a href="#hero">الرئيسية</a>
+        <a href="#rule">قاعدة 60/30/10</a>
+        <a href="#showcase">الأنظمة اللونية</a>
+        <a href="#client">عن العميل</a>
+        <a href="https://www.facebook.com/share/1CN6oNKAGw/" target="_blank" rel="noopener noreferrer">فيسبوك</a>
+      </nav>
+    </div>
+
+    <!-- ============ 5) أسفل التذييل ============ -->
+    <div class="bottom-footer">
+      <div class="container bottom-inner">
+        <p>© 2026 <span dir="ltr">Color palettes</span>. جميع الحقوق محفوظة.</p>
+        <a class="dev-link" href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer">
+          تم تطوير الموقع من <span dir="ltr">ZiadBasha</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- إشعار النسخ -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+    <span id="toast-text"></span>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
