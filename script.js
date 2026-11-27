@@ -26,6 +26,7 @@
   const REVEAL_THRESHOLD = 0.12;
   const STORAGE_KEY = 'color-palettes:active';
   const IMAGES_DIR = 'images/';
+  const PREVIEW_LABEL = 'معاينة';
 
   /** الأدوار الثلاثة بترتيب النسب */
   const ROLES = Object.freeze([
@@ -38,6 +39,8 @@
    * @typedef {{ role: string, percentage: number, name: string, hex: string }} PaletteColor
    * @typedef {{ id: string, title: string, shortName: string, description: string,
    *             product: string, image: string, imageAlt: string, colors: PaletteColor[] }} Palette
+   *
+   * ملاحظة: حقل image هو اسم الملف كما هو داخل مجلد images (بما فيه المسافات والامتداد).
    */
 
   /** @type {ReadonlyArray<Palette>} الأنظمة الستة (الأكواد من ملف color palettes.json) */
@@ -48,7 +51,7 @@
       shortName: 'أبيض • أزرق فاتح • أحمر',
       description: 'تباين نقي يمنح إحساساً بالحيوية والوضوح، مثالي للمنتجات الرياضية والتطبيقات الحديثة.',
       product: 'سماعات لاسلكية (NAGAM)',
-      image: 'palette-white-blue-red.jpg',
+      image: 'screen_1 White.jpg',
       imageAlt: 'سماعات لاسلكية بعلبة زرقاء فاتحة وسدادات حمراء على خلفية بيضاء',
       colors: [
         { role: 'أساسي', percentage: 60, name: 'أبيض', hex: '#F2F4F7' },
@@ -62,7 +65,7 @@
       shortName: 'رملي • زيتي • أصفر',
       description: 'تناغم طبيعي دافئ يجمع بين هدوء الرمل وعمق الزيتي مع إشراقة الأصفر لإبراز التفاصيل.',
       product: 'سماعات لاسلكية (NAGAM)',
-      image: 'palette-sandy-olive-yellow.jpg',
+      image: 'screen_2 Brown.jpg',
       imageAlt: 'سماعات لاسلكية بعلبة زيتية وسدادات صفراء على خلفية رملية',
       colors: [
         { role: 'أساسي', percentage: 60, name: 'رملي', hex: '#D8C6A5' },
@@ -76,7 +79,7 @@
       shortName: 'رمادي • أسود • برتقالي',
       description: 'طابع تقني احترافي يرتكز على درجات الفحم الهادئة مع ومضة برتقالية جريئة للتوجيه والتنبيه.',
       product: 'سماعات لاسلكية (NAGAM)',
-      image: 'palette-gray-black-orange.jpg',
+      image: 'screen_3 Grey.jpg',
       imageAlt: 'سماعات لاسلكية بعلبة سوداء وسدادات برتقالية على خلفية رمادية غامقة',
       colors: [
         { role: 'أساسي', percentage: 60, name: 'رمادي غامق', hex: '#5E6266' },
@@ -90,7 +93,7 @@
       shortName: 'أزرق • أبيض • أصفر غامق',
       description: 'هوية كلاسيكية موثوقة تدمج رصانة الأزرق ونظافة الأبيض مع لمسة ذهبية دافئة.',
       product: 'سماعات لاسلكية (NAGAM)',
-      image: 'palette-blue-white-gold.jpg',
+      image: 'screen_4 Blue.jpg',
       imageAlt: 'سماعات لاسلكية بعلبة بيضاء وسدادات صفراء على خلفية زرقاء',
       colors: [
         { role: 'أساسي', percentage: 60, name: 'أزرق', hex: '#345995' },
@@ -104,7 +107,7 @@
       shortName: 'كريمي • بني • أخضر',
       description: 'مزيج عضوي أنيق يوازن بين نعومة الكريمي وفخامة البني مع حيوية الأخضر الفاقع.',
       product: 'سماعات لاسلكية (NAGAM)',
-      image: 'palette-cream-brown-green.jpg',
+      image: 'screen_5 Dark Brown.jpg',
       imageAlt: 'سماعات لاسلكية بعلبة بنية وسدادات خضراء على خلفية كريمية',
       colors: [
         { role: 'أساسي', percentage: 60, name: 'كريمي', hex: '#EFECE1' },
@@ -118,7 +121,7 @@
       shortName: 'أسود • فضي • زهري',
       description: 'مظهر عصري فاخر يجمع بين عمق الأسود ولمعان الفضي مع نبض زهري فاقع يخطف الأنظار.',
       product: 'سماعات لاسلكية (NAGAM)',
-      image: 'palette-black-silver-pink.jpg',
+      image: 'screen_6 Black.jpg',
       imageAlt: 'سماعات لاسلكية بعلبة فضية وسدادات زهرية على خلفية سوداء',
       colors: [
         { role: 'أساسي', percentage: 60, name: 'أسود', hex: '#1A1E1D' },
@@ -127,6 +130,16 @@
       ],
     },
   ]);
+
+  /**
+   * يبني مسار صورة النظام. يرمّز اسم الملف حتى تعمل الأسماء التي تحوي مسافات
+   * (مثل "screen_1 White.jpg" ← "screen_1%20White.jpg").
+   * @param {Palette} palette
+   * @returns {string}
+   */
+  function getImageUrl(palette) {
+    return IMAGES_DIR + encodeURIComponent(palette.image);
+  }
 
   /* =====================================================
    * 2) دوال الألوان النقية
@@ -327,6 +340,25 @@
     return bar;
   }
 
+  /**
+   * ينشئ طبقة المعاينة بكامل الشاشة ويضيفها إلى الصفحة (مخفيّة افتراضياً).
+   * @returns {{ root: HTMLElement, image: HTMLImageElement, closeButton: HTMLButtonElement }}
+   */
+  function createLightbox() {
+    const root = createElement('div', {
+      class: 'lightbox', id: 'lightbox', role: 'dialog',
+      'aria-modal': 'true', 'aria-label': 'معاينة الصورة', hidden: '',
+    });
+    const closeButton = createElement('button', {
+      type: 'button', class: 'lightbox-close', 'aria-label': 'إغلاق المعاينة',
+    });
+    closeButton.appendChild(createIcon('i-close'));
+    const image = createElement('img', { class: 'lightbox-image', alt: '' });
+    root.append(closeButton, image);
+    document.body.appendChild(root);
+    return { root, image, closeButton };
+  }
+
   /* =====================================================
    * 4) المتحكّم الرئيسي
    * ===================================================== */
@@ -352,6 +384,7 @@
       miniButton: document.getElementById('mini-ui-btn'),
       navToggle: document.getElementById('nav-toggle'),
       nav: document.getElementById('main-nav'),
+      lightbox: createLightbox(),
     };
 
     const state = { activeIndex: 0, toastTimer: 0, swapTimer: 0 };
@@ -553,7 +586,7 @@
 
         const thumb = createElement('span', { class: 'palette-thumb' });
         thumb.appendChild(createElement('img', {
-          src: IMAGES_DIR + palette.image, alt: palette.imageAlt, loading: 'lazy', width: '992', height: '1071',
+          src: getImageUrl(palette), alt: palette.imageAlt, loading: 'lazy', width: '992', height: '1071',
         }));
 
         const head = createElement('span', { class: 'palette-card-head' });
@@ -579,7 +612,7 @@
      * @param {Palette} palette
      */
     function swapImage(palette) {
-      const nextSrc = IMAGES_DIR + palette.image;
+      const nextSrc = getImageUrl(palette);
       dom.image.alt = palette.imageAlt;
       if (dom.image.getAttribute('src') === nextSrc) return;
       window.clearTimeout(state.swapTimer);
@@ -640,6 +673,43 @@
       persist(palette.id);
     }
 
+    /* ---------- المعاينة بكامل الشاشة ---------- */
+
+    /** يفتح صورة النظام الحالي بكامل الشاشة. */
+    function openPreview() {
+      const palette = PALETTES[state.activeIndex];
+      dom.lightbox.image.src = getImageUrl(palette);
+      dom.lightbox.image.alt = palette.imageAlt;
+      dom.lightbox.root.hidden = false;
+      document.body.classList.add('is-lightbox-open');
+      dom.lightbox.closeButton.focus();
+    }
+
+    /** يغلق المعاينة ويعيد التركيز إلى زر المعاينة. */
+    function closePreview() {
+      dom.lightbox.root.hidden = true;
+      document.body.classList.remove('is-lightbox-open');
+      dom.miniButton.focus();
+    }
+
+    /** يربط أحداث المعاينة: الفتح، والإغلاق بالزر أو بالنقر على الخلفية أو بمفتاح Esc. */
+    function bindPreview() {
+      dom.miniButton.textContent = PREVIEW_LABEL;
+      dom.miniButton.addEventListener('click', openPreview);
+      dom.lightbox.closeButton.addEventListener('click', closePreview);
+      dom.lightbox.root.addEventListener('click', (event) => {
+        if (event.target === dom.lightbox.root) closePreview();
+      });
+      dom.lightbox.image.addEventListener('error', () => {
+        console.error('تعذّر تحميل الصورة:', dom.lightbox.image.src);
+        closePreview();
+        showToast('تعذّر تحميل الصورة، تحقق من اسمها في مجلد images', true);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !dom.lightbox.root.hidden) closePreview();
+      });
+    }
+
     /* ---------- الأحداث ---------- */
 
     /** أزرار نسخ المتغيّرات والأكواد الثلاثة. */
@@ -650,7 +720,6 @@
         const codes = PALETTES[state.activeIndex].colors.map((color) => color.hex).join(', ');
         copyWithFeedback(codes, 'تم نسخ الأكواد:', codes);
       });
-      dom.miniButton.addEventListener('click', () => showToast('هذا زر تجريبي بلون النظام المختار'));
     }
 
     /** قائمة الجوال. */
@@ -697,6 +766,7 @@
       document.documentElement.classList.add('js');
       selectPalette(restoreIndex());
       bindCopyButtons();
+      bindPreview();
       bindNavigation();
       bindScrollEffects();
     }
@@ -710,7 +780,7 @@
 
   const colorUtils = {
     hexToRgb, rgbToHex, relativeLuminance, contrastRatio, pickReadableOn,
-    mixColors, ensureReadableText, buildCssVariables, buildCssSnippet,
+    mixColors, ensureReadableText, buildCssVariables, buildCssSnippet, getImageUrl,
     PALETTES, MIN_TEXT_CONTRAST,
   };
 
