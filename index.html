@@ -169,7 +169,7 @@
                   <span class="mini-ui-title">عنوان البطاقة</span>
                   <span class="mini-ui-text">نص توضيحي بسيط على السطح الثانوي.</span>
                 </div>
-                <button class="mini-ui-btn" type="button" id="mini-ui-btn">زر تجريبي</button>
+                <button class="mini-ui-btn" type="button" id="mini-ui-btn">معاينة الصورة</button>
               </div>
             </div>
 
@@ -259,6 +259,14 @@
     <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
     <span id="toast-text"></span>
   </div>
+
+  <!-- معاينة الصورة بكامل الشاشة -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="معاينة الصورة" hidden>
+  <button class="lightbox-close" id="lightbox-close" type="button" aria-label="إغلاق المعاينة">
+    <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+  </button>
+  <img class="lightbox-image" id="lightbox-image" src="" alt="">
+</div>
 
   <script src="script.js"></script>
 </body>
