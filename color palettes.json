@@ -78,7 +78,7 @@
       "short_name": "لافندر • نيلي • أخضر فولتي",
       "product_example": "حذاء رياضي (KINETIX X1)",
       "description": "",
-      "image": "",
+      "image": "screen_7 purple.jpg",
       "colors": [
         { "role": "أساسي", "percentage": 60, "name": "لافندر كهربائي", "hex": "#7D6BC4" },
         { "role": "ثانوي", "percentage": 30, "name": "نيلي ليلي", "hex": "#1B1534" },
@@ -90,7 +90,7 @@
       "short_name": "برقوقي • تيتانيوم • كهرماني",
       "product_example": "نظارة واقع مختلط (AETHER PRO)",
       "description": "",
-      "image": "",
+      "image": "screen_8 Black Purple.jpg",
       "colors": [
         { "role": "أساسي", "percentage": 60, "name": "برقوقي كسوف", "hex": "#3B283C" },
         { "role": "ثانوي", "percentage": 30, "name": "حرير تيتانيوم", "hex": "#CFC7BE" },
@@ -102,7 +102,7 @@
       "short_name": "أسود ليلي • أزرق كهربائي • برتقالي",
       "product_example": "تطبيق ملاحظات ذكي (echo)",
       "description": "",
-      "image": "",
+      "image": "screen_9 Black Blue.jpg",
       "colors": [
         { "role": "أساسي", "percentage": 60, "name": "أسود منتصف الليل", "hex": "#0B0E17" },
         { "role": "ثانوي", "percentage": 30, "name": "أزرق كهربائي", "hex": "#2557B8" },
@@ -114,7 +114,7 @@
       "short_name": "كوبالت • ثلجي • ليموني",
       "product_example": "مهرجان صيفي (SUMMER NOISE '26)",
       "description": "",
-      "image": "",
+      "image": "screen_10 White Blue.jpg",
       "colors": [
         { "role": "أساسي", "percentage": 60, "name": "أزرق كوبالت", "hex": "#1B46C2" },
         { "role": "ثانوي", "percentage": 30, "name": "أبيض ثلجي", "hex": "#F8FAFC" },
@@ -126,7 +126,7 @@
       "short_name": "كريمي • أخضر غابات • وردي",
       "product_example": "شاي فوار (mellow)",
       "description": "",
-      "image": "",
+      "image": "screen_11 Pink.jpg",
       "colors": [
         { "role": "أساسي", "percentage": 60, "name": "كريمي زبدي", "hex": "#F3ECE0" },
         { "role": "ثانوي", "percentage": 30, "name": "أخضر غابات", "hex": "#1B3B2B" },
