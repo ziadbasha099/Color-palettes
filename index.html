@@ -6,7 +6,7 @@
   <title>Color palettes — أنظمة الألوان المتناغمة 60/30/10</title>
   <meta name="description" content="موقع تفاعلي لاستعراض وتجربة أنظمة الألوان المتناغمة وفق قاعدة 60% أساسي، 30% ثانوي، 10% لافت، مع أكواد HEX قابلة للنسخ ونماذج منتجات واقعية.">
   <meta name="theme-color" content="#F7F8FA">
-  <meta property="og:image" content="https://ziadbasha099.github.io/Color-palettes/images/screen_1 White.jpg">
+  <meta property="og:image" content="https://ziadbasha099.github.io/Color-palettes/images/screen_1%20White.jpg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +26,6 @@
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z" fill="currentColor"/></symbol>
   </svg>
 
   <!-- ============ الترويسة ============ -->
@@ -62,7 +61,7 @@
         <div class="hero-copy">
           <span class="pill">
             <span class="pill-dot" aria-hidden="true"></span>
-            مختبر التوازن اللوني • <span dir="ltr">Abdlkareem Soufi</span>
+            مختبر التوازن اللوني • <span dir="ltr">ZiadBasha</span>
           </span>
 
           <h1 class="hero-title">
@@ -73,7 +72,7 @@
           <p class="lead">
             <strong dir="ltr">Color palettes</strong> أداة تفاعلية تُريك كيف تتوزع الألوان في التصميم الناجح:
             لون أساسي هادئ يحمل المشهد، ولون ثانوي يدعمه، ولمسة لافتة تقود العين إلى ما يهم.
-            جرّب ستة أنظمة جاهزة على منتجات حقيقية، وانسخ أكواد <span dir="ltr">HEX</span> بنقرة واحدة.
+            جرّب أنظمة جاهزة على منتجات حقيقية، وانسخ أكواد <span dir="ltr">HEX</span> بنقرة واحدة.
           </p>
 
           <div class="hero-actions">
@@ -81,7 +80,7 @@
               <svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>
               استكشف الأنظمة اللونية
             </a>
-            <a class="btn btn-ghost btn-lg" href="#client">Abdlkareem Soufi</a>
+            <a class="btn btn-ghost btn-lg" href="#client">ZiadBasha</a>
           </div>
         </div>
 
@@ -132,14 +131,15 @@
           <p>اختر نظاماً لتتغير ألوان الموقع بالكامل وتظهر صورة المنتج المطابقة له.</p>
         </header>
 
-        <!-- تبويبات الأنظمة -->
+        <!-- تبويبات الأنظمة (تُملأ من color palettes.json) -->
         <div class="tablist" id="palette-tablist" role="tablist" aria-label="اختر نظام الألوان"></div>
 
         <!-- لوحة العرض -->
         <article class="card showcase" id="showcase-panel" role="tabpanel" tabindex="0">
           <figure class="showcase-figure">
             <div class="showcase-image-wrap">
-              <img id="showcase-image" src="images/palette-white-blue-red.jpg" alt="" width="992" height="1071">
+              <!-- بلا src: يحدّده script.js حسب النظام النشط، فلا تُطلب أي صورة قبل الحاجة -->
+              <img id="showcase-image" alt="" width="992" height="1071" decoding="async">
               <span class="badge" id="showcase-badge">نموذج تطبيقي</span>
             </div>
             <figcaption id="showcase-product" class="figure-caption"></figcaption>
@@ -190,7 +190,7 @@
 
         <!-- جميع الأنظمة -->
         <div class="all-palettes">
-          <h3>جميع الأنظمة اللونية الستة</h3>
+          <h3 id="palette-grid-title">جميع الأنظمة اللونية</h3>
           <div class="palette-grid" id="palette-grid"></div>
         </div>
       </div>
@@ -201,12 +201,11 @@
       <div class="container container-narrow">
         <article class="card client-card">
           <div class="client-avatar" aria-hidden="true" dir="ltr">
-            <img class="client img" src="images/client.jpg" alt="الصورة الشخصية">
-            
+            <img class="client img" src="images/client.jpg" alt="الصورة الشخصية" loading="lazy">
           </div>
           <div class="client-body">
             <span class="eyebrow">صاحب المشروع</span>
-            <h2 dir="ltr" class="client-name">Abdlkareem Soufi</h2>
+            <h2 dir="ltr" class="client-name">ZiadBasha</h2>
             <p>
               مهتم بتنسيق الألوان وبناء الأنظمة البصرية المتوازنة للمنتجات والعلامات التجارية.
               يعتمد أسلوبه البصري على ثلاثة أسس: توزيع لوني مدروس بقاعدة 60/30/10، وعرض المنتج في سياق واقعي،
@@ -217,9 +216,9 @@
               <li>نماذج منتجات واقعية</li>
               <li>تباين وقراءة مريحة</li>
             </ul>
-            <a class="btn btn-accent" href="https://www.facebook.com/share/1CN6oNKAGw/" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg>
-              زيارة صفحة فيسبوك
+            <a class="btn btn-accent" href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+              زيارة موقع <span dir="ltr">ZiadBasha</span>
             </a>
           </div>
         </article>
@@ -235,7 +234,7 @@
           <span class="brand-dot" aria-hidden="true"></span>
           <span class="brand-name" dir="ltr">Color palettes</span>
         </a>
-        <p>مرجع عربي تفاعلي لاستعراض وتطبيق أنظمة الألوان المتناغمة بنسبة 60% / 30% / 10% لصالح <span dir="ltr">Abdlkareem Soufi</span>.</p>
+        <p>مرجع عربي تفاعلي لاستعراض وتطبيق أنظمة الألوان المتناغمة بنسبة 60% / 30% / 10% لصالح <span dir="ltr">ZiadBasha</span>.</p>
       </div>
 
       <nav class="footer-nav" aria-label="روابط التذييل">
@@ -243,7 +242,7 @@
         <a href="#rule">قاعدة 60/30/10</a>
         <a href="#showcase">الأنظمة اللونية</a>
         <a href="#client">عن العميل</a>
-        <a href="https://www.facebook.com/share/1CN6oNKAGw/" target="_blank" rel="noopener noreferrer">فيسبوك</a>
+        <a href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer"><span dir="ltr">ZiadBasha</span></a>
       </nav>
     </div>
 
@@ -265,14 +264,7 @@
     <span id="toast-text"></span>
   </div>
 
-  <!-- معاينة الصورة بكامل الشاشة -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="معاينة الصورة" hidden>
-  <button class="lightbox-close" id="lightbox-close" type="button" aria-label="إغلاق المعاينة">
-    <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
-  </button>
-  <img class="lightbox-image" id="lightbox-image" src="" alt="">
-</div>
-
+  <!-- ملاحظة: طبقة معاينة الصورة بكامل الشاشة تُنشأ ديناميكياً من script.js -->
   <script src="script.js"></script>
 </body>
 </html>

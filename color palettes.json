@@ -1,277 +1,136 @@
 {
+  "_help": "لإضافة نظام جديد: انسخ أي عنصر داخل color_palettes والصقه في نهاية القائمة ثم عدّل قيمه. الحقول الإلزامية: title و colors (ثلاثة ألوان بالترتيب: أساسي ثم ثانوي ثم لافت). الحقول الاختيارية: short_name و description و image (اسم ملف داخل مجلد images، واتركه فارغاً إن لم تتوفر الصورة بعد) و id.",
   "color_palettes": [
     {
       "title": "أبيض وأزرق فاتح مع لمسة أحمر لافت",
+      "short_name": "أبيض • أزرق فاتح • أحمر",
       "product_example": "درون كاميرا (ZEFIR)",
+      "description": "تباين نقي يمنح إحساساً بالحيوية والوضوح، مثالي للمنتجات الرياضية والتطبيقات الحديثة.",
+      "image": "screen_1 White.jpg",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "أبيض",
-          "hex": "#F2F4F7"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "أزرق فاتح",
-          "hex": "#B7D0E2"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "أحمر",
-          "hex": "#E4002B"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "أبيض", "hex": "#F2F4F7" },
+        { "role": "ثانوي", "percentage": 30, "name": "أزرق فاتح", "hex": "#B7D0E2" },
+        { "role": "لافت", "percentage": 10, "name": "أحمر", "hex": "#E4002B" }
       ]
     },
-    
     {
       "title": "رملي وزيتي مع لمسة أصفر فاقع لافت",
+      "short_name": "رملي • زيتي • أصفر",
       "product_example": "درون كاميرا (ZEFIR)",
+      "description": "تناغم طبيعي دافئ يجمع بين هدوء الرمل وعمق الزيتي مع إشراقة الأصفر لإبراز التفاصيل.",
+      "image": "screen_2 Brown.jpg",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "رملي",
-          "hex": "#D8C6A5"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "زيتي",
-          "hex": "#6E7353"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "أصفر فاقع",
-          "hex": "#FFD21F"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "رملي", "hex": "#D8C6A5" },
+        { "role": "ثانوي", "percentage": 30, "name": "زيتي", "hex": "#6E7353" },
+        { "role": "لافت", "percentage": 10, "name": "أصفر فاقع", "hex": "#FFD21F" }
       ]
     },
-    
     {
       "title": "رمادي غامق وأسود هادئ مع لمسة برتقالي فاقع لافت",
+      "short_name": "رمادي • أسود • برتقالي",
       "product_example": "درون كاميرا (ZEFIR)",
+      "description": "طابع تقني احترافي يرتكز على درجات الفحم الهادئة مع ومضة برتقالية جريئة للتوجيه والتنبيه.",
+      "image": "screen_3 Grey.jpg",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "رمادي غامق",
-          "hex": "#5E6266"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "أسود هادئ",
-          "hex": "#2B2E30"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "برتقالي فاقع",
-          "hex": "#FF5F00"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "رمادي غامق", "hex": "#5E6266" },
+        { "role": "ثانوي", "percentage": 30, "name": "أسود هادئ", "hex": "#2B2E30" },
+        { "role": "لافت", "percentage": 10, "name": "برتقالي فاقع", "hex": "#FF5F00" }
       ]
     },
-    
     {
       "title": "أزرق وأبيض مع لمسة أصفر غامق لافت",
+      "short_name": "أزرق • أبيض • أصفر غامق",
       "product_example": "سماعات لاسلكية (NAGAM)",
+      "description": "هوية كلاسيكية موثوقة تدمج رصانة الأزرق ونظافة الأبيض مع لمسة ذهبية دافئة.",
+      "image": "screen_4 Blue.jpg",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "أزرق",
-          "hex": "#345995"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "أبيض",
-          "hex": "#F5F6F8"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "أصفر غامق",
-          "hex": "#FFB000"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "أزرق", "hex": "#345995" },
+        { "role": "ثانوي", "percentage": 30, "name": "أبيض", "hex": "#F5F6F8" },
+        { "role": "لافت", "percentage": 10, "name": "أصفر غامق", "hex": "#FFB000" }
       ]
     },
-    
     {
       "title": "كريمي وبني غامق مع لمسة أخضر فاقع لافت",
+      "short_name": "كريمي • بني • أخضر",
       "product_example": "سماعات لاسلكية (NAGAM)",
+      "description": "مزيج عضوي أنيق يوازن بين نعومة الكريمي وفخامة البني مع حيوية الأخضر الفاقع.",
+      "image": "screen_5 Dark Brown.jpg",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "كريمي",
-          "hex": "#EFECE1"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "بني غامق",
-          "hex": "#4A352A"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "أخضر فاقع",
-          "hex": "#1FD15A"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "كريمي", "hex": "#EFECE1" },
+        { "role": "ثانوي", "percentage": 30, "name": "بني غامق", "hex": "#4A352A" },
+        { "role": "لافت", "percentage": 10, "name": "أخضر فاقع", "hex": "#1FD15A" }
       ]
     },
-    
     {
       "title": "أسود وفضي مع لمسة زهري فاقع لافت",
+      "short_name": "أسود • فضي • زهري",
       "product_example": "سماعات لاسلكية (NAGAM)",
+      "description": "مظهر عصري فاخر يجمع بين عمق الأسود ولمعان الفضي مع نبض زهري فاقع يخطف الأنظار.",
+      "image": "screen_6 Black.jpg",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "أسود",
-          "hex": "#1A1E1D"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "فضي",
-          "hex": "#C8C9C7"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "زهري فاقع",
-          "hex": "#FF3B5C"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "أسود", "hex": "#1A1E1D" },
+        { "role": "ثانوي", "percentage": 30, "name": "فضي", "hex": "#C8C9C7" },
+        { "role": "لافت", "percentage": 10, "name": "زهري فاقع", "hex": "#FF3B5C" }
       ]
     },
-    
     {
       "title": "لافندر كهربائي ونيلي ليلي مع لمسة أخضر فولتي لافت",
+      "short_name": "لافندر • نيلي • أخضر فولتي",
       "product_example": "حذاء رياضي (KINETIX X1)",
+      "description": "",
+      "image": "",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "لافندر كهربائي",
-          "hex": "#7D6BC4"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "نيلي ليلي",
-          "hex": "#1B1534"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "أخضر فولتي",
-          "hex": "#C6FF24"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "لافندر كهربائي", "hex": "#7D6BC4" },
+        { "role": "ثانوي", "percentage": 30, "name": "نيلي ليلي", "hex": "#1B1534" },
+        { "role": "لافت", "percentage": 10, "name": "أخضر فولتي", "hex": "#C6FF24" }
       ]
     },
-    
     {
       "title": "برقوقي كسوف وحرير تيتانيوم مع لمسة وميض كهرماني لافت",
+      "short_name": "برقوقي • تيتانيوم • كهرماني",
       "product_example": "نظارة واقع مختلط (AETHER PRO)",
+      "description": "",
+      "image": "",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "برقوقي كسوف",
-          "hex": "#3B283C"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "حرير تيتانيوم",
-          "hex": "#CFC7BE"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "وميض كهرماني",
-          "hex": "#FF8C12"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "برقوقي كسوف", "hex": "#3B283C" },
+        { "role": "ثانوي", "percentage": 30, "name": "حرير تيتانيوم", "hex": "#CFC7BE" },
+        { "role": "لافت", "percentage": 10, "name": "وميض كهرماني", "hex": "#FF8C12" }
       ]
     },
-    
     {
       "title": "أسود منتصف الليل وأزرق كهربائي مع لمسة برتقالي الغروب لافت",
+      "short_name": "أسود ليلي • أزرق كهربائي • برتقالي",
       "product_example": "تطبيق ملاحظات ذكي (echo)",
+      "description": "",
+      "image": "",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "أسود منتصف الليل",
-          "hex": "#0B0E17"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "أزرق كهربائي",
-          "hex": "#2557B8"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "برتقالي الغروب",
-          "hex": "#FF7A1A"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "أسود منتصف الليل", "hex": "#0B0E17" },
+        { "role": "ثانوي", "percentage": 30, "name": "أزرق كهربائي", "hex": "#2557B8" },
+        { "role": "لافت", "percentage": 10, "name": "برتقالي الغروب", "hex": "#FF7A1A" }
       ]
     },
-    
     {
       "title": "أزرق كوبالت وأبيض ثلجي مع لمسة ليموني حامض لافت",
+      "short_name": "كوبالت • ثلجي • ليموني",
       "product_example": "مهرجان صيفي (SUMMER NOISE '26)",
+      "description": "",
+      "image": "",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "أزرق كوبالت",
-          "hex": "#1B46C2"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "أبيض ثلجي",
-          "hex": "#F8FAFC"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "ليموني حامض",
-          "hex": "#D6FF3D"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "أزرق كوبالت", "hex": "#1B46C2" },
+        { "role": "ثانوي", "percentage": 30, "name": "أبيض ثلجي", "hex": "#F8FAFC" },
+        { "role": "لافت", "percentage": 10, "name": "ليموني حامض", "hex": "#D6FF3D" }
       ]
     },
-    
     {
       "title": "كريمي زبدي وأخضر غابات مع لمسة وردي ساخن لافت",
+      "short_name": "كريمي • أخضر غابات • وردي",
       "product_example": "شاي فوار (mellow)",
+      "description": "",
+      "image": "",
       "colors": [
-        {
-          "role": "أساسي",
-          "percentage": 60,
-          "name": "كريمي زبدي",
-          "hex": "#F3ECE0"
-        },
-        {
-          "role": "ثانوي",
-          "percentage": 30,
-          "name": "أخضر غابات",
-          "hex": "#1B3B2B"
-        },
-        {
-          "role": "لافت",
-          "percentage": 10,
-          "name": "وردي ساخن",
-          "hex": "#FF3EA5"
-        }
+        { "role": "أساسي", "percentage": 60, "name": "كريمي زبدي", "hex": "#F3ECE0" },
+        { "role": "ثانوي", "percentage": 30, "name": "أخضر غابات", "hex": "#1B3B2B" },
+        { "role": "لافت", "percentage": 10, "name": "وردي ساخن", "hex": "#FF3EA5" }
       ]
     }
   ]

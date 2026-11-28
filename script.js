@@ -2,33 +2,43 @@
  * Color palettes — منطق التفاعل
  *
  * الهيكل:
- *  1) الثوابت وبيانات الأنظمة اللونية
+ *  1) الثوابت والمسجّل (Logger)
  *  2) دوال الألوان النقية (قابلة للاختبار بـ Node)
- *  3) دوال العرض (DOM)
- *  4) المتحكّم الرئيسي
+ *  3) تحميل البيانات والتحقق منها (من color palettes.json)
+ *  4) دوال العرض (DOM) والتحميل الكسول للصور
+ *  5) المتحكّم الرئيسي
+ *
+ * إضافة نظام لوني جديد = إضافة عنصر في color palettes.json فقط، دون لمس هذا الملف.
  */
 (function (global) {
   'use strict';
 
   /* =====================================================
-   * 1) الثوابت والبيانات
+   * 1) الثوابت والمسجّل
    * ===================================================== */
 
   const HEX_PATTERN = /^#([0-9a-f]{6})$/i;
+  const SAFE_FILE_NAME_PATTERN = /^[^/\\]+$/;   // اسم ملف فقط، بلا مسارات
   const WHITE = '#FFFFFF';
   const INK = '#111827';
   const MIN_TEXT_CONTRAST = 4.5;          // WCAG AA للنص العادي
   const DARKEN_STEP = 0.06;               // خطوة التغميق عند تحسين القراءة
   const MAX_DARKEN_STEPS = 16;
+  const REQUIRED_COLORS_COUNT = 3;
   const TOAST_DURATION_MS = 2200;
   const COPIED_FLASH_MS = 1400;
   const IMAGE_SWAP_MS = 220;
   const REVEAL_THRESHOLD = 0.12;
+  const LAZY_ROOT_MARGIN = '240px 0px'; // يبدأ تحميل الصورة قبل ظهورها بقليل
   const STORAGE_KEY = 'color-palettes:active';
+  const PALETTES_URL = 'color palettes.json';
   const IMAGES_DIR = 'images/';
   const PREVIEW_LABEL = 'معاينة';
+  const PLACEHOLDER_LABEL = 'الصورة قريباً';
+  const IMAGE_ERROR_LABEL = 'تعذّر تحميل الصورة';
+  const LOG_PREFIX = '[Color palettes]';
 
-  /** الأدوار الثلاثة بترتيب النسب */
+  /** الأدوار الثلاثة بترتيب النسب (تُستخدم كقيم افتراضية إن غابت من JSON) */
   const ROLES = Object.freeze([
     { key: 'dominant', label: 'أساسي', percentage: 60 },
     { key: 'secondary', label: 'ثانوي', percentage: 30 },
@@ -40,110 +50,29 @@
    * @typedef {{ id: string, title: string, shortName: string, description: string,
    *             product: string, image: string, imageAlt: string, colors: PaletteColor[] }} Palette
    *
-   * ملاحظة: حقل image هو اسم الملف كما هو داخل مجلد images (بما فيه المسافات والامتداد).
+   * ملاحظة: حقل image اسم ملف داخل مجلد images، وقيمته فارغة إن لم تتوفر الصورة بعد.
    */
 
-  /** @type {ReadonlyArray<Palette>} الأنظمة الستة (الأكواد من ملف color palettes.json) */
-  const PALETTES = Object.freeze([
-    {
-      id: 'white-blue-red',
-      title: 'أبيض وأزرق فاتح مع لمسة أحمر لافت',
-      shortName: 'أبيض • أزرق فاتح • أحمر',
-      description: 'تباين نقي يمنح إحساساً بالحيوية والوضوح، مثالي للمنتجات الرياضية والتطبيقات الحديثة.',
-      product: 'سماعات لاسلكية (NAGAM)',
-      image: 'screen_1 White.jpg',
-      imageAlt: 'سماعات لاسلكية بعلبة زرقاء فاتحة وسدادات حمراء على خلفية بيضاء',
-      colors: [
-        { role: 'أساسي', percentage: 60, name: 'أبيض', hex: '#F2F4F7' },
-        { role: 'ثانوي', percentage: 30, name: 'أزرق فاتح', hex: '#B7D0E2' },
-        { role: 'لافت', percentage: 10, name: 'أحمر', hex: '#E4002B' },
-      ],
-    },
-    {
-      id: 'sandy-olive-yellow',
-      title: 'رملي وزيتي مع لمسة أصفر فاقع لافت',
-      shortName: 'رملي • زيتي • أصفر',
-      description: 'تناغم طبيعي دافئ يجمع بين هدوء الرمل وعمق الزيتي مع إشراقة الأصفر لإبراز التفاصيل.',
-      product: 'سماعات لاسلكية (NAGAM)',
-      image: 'screen_2 Brown.jpg',
-      imageAlt: 'سماعات لاسلكية بعلبة زيتية وسدادات صفراء على خلفية رملية',
-      colors: [
-        { role: 'أساسي', percentage: 60, name: 'رملي', hex: '#D8C6A5' },
-        { role: 'ثانوي', percentage: 30, name: 'زيتي', hex: '#6E7353' },
-        { role: 'لافت', percentage: 10, name: 'أصفر فاقع', hex: '#FFD21F' },
-      ],
-    },
-    {
-      id: 'gray-black-orange',
-      title: 'رمادي غامق وأسود هادئ مع لمسة برتقالي فاقع لافت',
-      shortName: 'رمادي • أسود • برتقالي',
-      description: 'طابع تقني احترافي يرتكز على درجات الفحم الهادئة مع ومضة برتقالية جريئة للتوجيه والتنبيه.',
-      product: 'سماعات لاسلكية (NAGAM)',
-      image: 'screen_3 Grey.jpg',
-      imageAlt: 'سماعات لاسلكية بعلبة سوداء وسدادات برتقالية على خلفية رمادية غامقة',
-      colors: [
-        { role: 'أساسي', percentage: 60, name: 'رمادي غامق', hex: '#5E6266' },
-        { role: 'ثانوي', percentage: 30, name: 'أسود هادئ', hex: '#2B2E30' },
-        { role: 'لافت', percentage: 10, name: 'برتقالي فاقع', hex: '#FF5F00' },
-      ],
-    },
-    {
-      id: 'blue-white-gold',
-      title: 'أزرق وأبيض مع لمسة أصفر غامق لافت',
-      shortName: 'أزرق • أبيض • أصفر غامق',
-      description: 'هوية كلاسيكية موثوقة تدمج رصانة الأزرق ونظافة الأبيض مع لمسة ذهبية دافئة.',
-      product: 'سماعات لاسلكية (NAGAM)',
-      image: 'screen_4 Blue.jpg',
-      imageAlt: 'سماعات لاسلكية بعلبة بيضاء وسدادات صفراء على خلفية زرقاء',
-      colors: [
-        { role: 'أساسي', percentage: 60, name: 'أزرق', hex: '#345995' },
-        { role: 'ثانوي', percentage: 30, name: 'أبيض', hex: '#F5F6F8' },
-        { role: 'لافت', percentage: 10, name: 'أصفر غامق', hex: '#FFB000' },
-      ],
-    },
-    {
-      id: 'cream-brown-green',
-      title: 'كريمي وبني غامق مع لمسة أخضر فاقع لافت',
-      shortName: 'كريمي • بني • أخضر',
-      description: 'مزيج عضوي أنيق يوازن بين نعومة الكريمي وفخامة البني مع حيوية الأخضر الفاقع.',
-      product: 'سماعات لاسلكية (NAGAM)',
-      image: 'screen_5 Dark Brown.jpg',
-      imageAlt: 'سماعات لاسلكية بعلبة بنية وسدادات خضراء على خلفية كريمية',
-      colors: [
-        { role: 'أساسي', percentage: 60, name: 'كريمي', hex: '#EFECE1' },
-        { role: 'ثانوي', percentage: 30, name: 'بني غامق', hex: '#4A352A' },
-        { role: 'لافت', percentage: 10, name: 'أخضر فاقع', hex: '#1FD15A' },
-      ],
-    },
-    {
-      id: 'black-silver-pink',
-      title: 'أسود وفضي مع لمسة زهري فاقع لافت',
-      shortName: 'أسود • فضي • زهري',
-      description: 'مظهر عصري فاخر يجمع بين عمق الأسود ولمعان الفضي مع نبض زهري فاقع يخطف الأنظار.',
-      product: 'سماعات لاسلكية (NAGAM)',
-      image: 'screen_6 Black.jpg',
-      imageAlt: 'سماعات لاسلكية بعلبة فضية وسدادات زهرية على خلفية سوداء',
-      colors: [
-        { role: 'أساسي', percentage: 60, name: 'أسود', hex: '#1A1E1D' },
-        { role: 'ثانوي', percentage: 30, name: 'فضي', hex: '#C8C9C7' },
-        { role: 'لافت', percentage: 10, name: 'زهري فاقع', hex: '#FF3B5C' },
-      ],
-    },
-  ]);
-
-  /**
-   * يبني مسار صورة النظام. يرمّز اسم الملف حتى تعمل الأسماء التي تحوي مسافات
-   * (مثل "screen_1 White.jpg" ← "screen_1%20White.jpg").
-   * @param {Palette} palette
-   * @returns {string}
-   */
-  function getImageUrl(palette) {
-    return IMAGES_DIR + encodeURIComponent(palette.image);
-  }
+  /** مسجّل بسيط بمستويات واضحة بدل استدعاء console مباشرة. */
+  const log = Object.freeze({
+    debug: (...args) => console.debug(LOG_PREFIX, ...args),
+    info: (...args) => console.info(LOG_PREFIX, ...args),
+    warn: (...args) => console.warn(LOG_PREFIX, ...args),
+    error: (...args) => console.error(LOG_PREFIX, ...args),
+  });
 
   /* =====================================================
    * 2) دوال الألوان النقية
    * ===================================================== */
+
+  /**
+   * يتحقق من كود HEX.
+   * @param {unknown} value
+   * @returns {boolean}
+   */
+  function isValidHex(value) {
+    return typeof value === 'string' && HEX_PATTERN.test(value.trim());
+  }
 
   /**
    * يحوّل كود HEX إلى مكوّنات RGB.
@@ -152,7 +81,7 @@
    * @throws {Error} إذا كان الكود غير صالح
    */
   function hexToRgb(hex) {
-    if (typeof hex !== 'string' || !HEX_PATTERN.test(hex.trim())) {
+    if (!isValidHex(hex)) {
       throw new Error('كود HEX غير صالح: ' + String(hex));
     }
     const digits = hex.trim().slice(1);
@@ -276,8 +205,169 @@
     ].join('\n');
   }
 
+  /**
+   * يبني مسار صورة النظام، أو نصاً فارغاً إن لم تتوفر صورة.
+   * يرمّز اسم الملف حتى تعمل الأسماء التي تحوي مسافات ("screen_1 White.jpg").
+   * @param {Palette} palette
+   * @returns {string}
+   */
+  function getImageUrl(palette) {
+    return palette.image ? IMAGES_DIR + encodeURIComponent(palette.image) : '';
+  }
+
+  /**
+   * تدرّج عمودي يحاكي النسب 60/30/10 (يُستخدم في العناصر البديلة للصور).
+   * @param {Palette} palette
+   * @returns {string}
+   */
+  function buildProportionGradient(palette) {
+    const [dominant, secondary, accent] = palette.colors.map((color) => color.hex);
+    const [dominantShare, secondaryShare] = ROLES;
+    const secondaryStart = dominantShare.percentage;
+    const accentStart = secondaryStart + secondaryShare.percentage;
+    return `linear-gradient(to bottom, ${dominant} 0 ${secondaryStart}%, ` +
+      `${secondary} ${secondaryStart}% ${accentStart}%, ${accent} ${accentStart}% 100%)`;
+  }
+
   /* =====================================================
-   * 3) دوال DOM
+   * 3) تحميل البيانات والتحقق منها
+   * ===================================================== */
+
+  /**
+   * يقصّ نصاً اختيارياً ويعيد قيمة افتراضية إن لم يكن نصاً.
+   * @param {unknown} value
+   * @param {string} [fallback='']
+   * @returns {string}
+   */
+  function cleanText(value, fallback = '') {
+    return typeof value === 'string' && value.trim() ? value.trim() : fallback;
+  }
+
+  /**
+   * يتحقق من اسم ملف الصورة: اسم فقط بلا مسارات (حماية من ../ وما شابه).
+   * @param {unknown} value
+   * @returns {string} الاسم أو نص فارغ إن كان غير صالح
+   */
+  function sanitizeImageName(value) {
+    const name = cleanText(value);
+    if (!name) return '';
+    if (!SAFE_FILE_NAME_PATTERN.test(name) || name === '.' || name === '..') {
+      log.warn('اسم صورة غير مسموح (يجب أن يكون اسم ملف فقط):', name);
+      return '';
+    }
+    return name;
+  }
+
+  /**
+   * يحوّل لوناً خاماً من JSON إلى PaletteColor، مع قيم افتراضية للدور والنسبة.
+   * @param {Record<string, unknown>} rawColor
+   * @param {number} position 0 أساسي، 1 ثانوي، 2 لافت
+   * @returns {PaletteColor}
+   * @throws {Error} إذا كان كود HEX غير صالح
+   */
+  function normalizeColor(rawColor, position) {
+    const role = ROLES[position];
+    if (!rawColor || !isValidHex(rawColor.hex)) {
+      throw new Error(`اللون رقم ${position + 1}: كود HEX غير صالح (${String(rawColor && rawColor.hex)})`);
+    }
+    const hex = rawColor.hex.trim().toUpperCase();
+    const percentage = Number.isFinite(rawColor.percentage) && rawColor.percentage > 0
+      ? rawColor.percentage
+      : role.percentage;
+    return {
+      role: cleanText(rawColor.role, role.label),
+      percentage,
+      name: cleanText(rawColor.name, hex),
+      hex,
+    };
+  }
+
+  /**
+   * معرّف ثابت مشتق من ألوان النظام، حتى لا يتغيّر عند إعادة ترتيب القائمة.
+   * @param {PaletteColor[]} colors
+   * @returns {string}
+   */
+  function deriveId(colors) {
+    return colors.map((color) => color.hex.slice(1).toLowerCase()).join('-');
+  }
+
+  /**
+   * يحوّل عنصراً خاماً من JSON إلى Palette كاملة الحقول.
+   * @param {Record<string, unknown>} raw
+   * @returns {Palette}
+   * @throws {Error} إذا كانت البيانات الأساسية ناقصة أو غير صالحة
+   */
+  function normalizePalette(raw) {
+    if (!raw || typeof raw !== 'object') throw new Error('عنصر النظام ليس كائناً');
+    const title = cleanText(raw.title);
+    if (!title) throw new Error('الحقل title مطلوب');
+    if (!Array.isArray(raw.colors) || raw.colors.length < REQUIRED_COLORS_COUNT) {
+      throw new Error(`الحقل colors يجب أن يحوي ${REQUIRED_COLORS_COUNT} ألوان على الأقل`);
+    }
+
+    const colors = raw.colors.slice(0, REQUIRED_COLORS_COUNT).map(normalizeColor);
+    const [dominant, secondary, accent] = colors;
+    const product = cleanText(raw.product_example);
+
+    return {
+      id: cleanText(raw.id, deriveId(colors)),
+      title,
+      shortName: cleanText(raw.short_name, colors.map((color) => color.name).join(' • ')),
+      description: cleanText(
+        raw.description,
+        `${dominant.name} كلون أساسي، و${secondary.name} كلون ثانوي، مع ${accent.name} كلون لافت.`,
+      ),
+      product: product || 'نموذج تطبيقي',
+      image: sanitizeImageName(raw.image),
+      imageAlt: `نموذج ${product || 'تطبيقي'} بنظام ${title}`,
+      colors,
+    };
+  }
+
+  /**
+   * يحوّل محتوى JSON الكامل إلى قائمة أنظمة صالحة، ويتخطى الأنظمة الخاطئة دون إيقاف الباقي.
+   * @param {unknown} data الكائن { color_palettes: [...] } أو مصفوفة مباشرة
+   * @returns {{ palettes: Palette[], errors: Array<{ index: number, message: string }> }}
+   * @throws {Error} إذا لم تكن البنية قائمة أنظمة
+   */
+  function normalizePalettes(data) {
+    const list = Array.isArray(data) ? data : data && data.color_palettes;
+    if (!Array.isArray(list)) throw new Error('الملف لا يحوي القائمة color_palettes');
+
+    const palettes = [];
+    const errors = [];
+    const usedIds = new Set();
+
+    list.forEach((raw, index) => {
+      try {
+        const palette = normalizePalette(raw);
+        if (usedIds.has(palette.id)) palette.id = `${palette.id}-${index}`;
+        usedIds.add(palette.id);
+        palettes.push(palette);
+      } catch (error) {
+        errors.push({ index, message: error.message });
+      }
+    });
+    return { palettes, errors };
+  }
+
+  /**
+   * يجلب ملف الأنظمة ويتحقق منه. يُمرَّر fetch كوسيط ليسهل اختباره (Dependency Injection).
+   * @param {string} [url=PALETTES_URL]
+   * @param {typeof fetch} [fetchImpl]
+   * @returns {Promise<{ palettes: Palette[], errors: Array<{ index: number, message: string }> }>}
+   * @throws {Error} عند فشل الشبكة أو الاستجابة أو التحليل
+   */
+  async function fetchPalettes(url = PALETTES_URL, fetchImpl = global.fetch) {
+    const response = await fetchImpl(encodeURI(url), { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`تعذّر تحميل ${url} (HTTP ${response.status})`);
+    const result = normalizePalettes(await response.json());
+    if (result.palettes.length === 0) throw new Error('لا توجد أنظمة صالحة في الملف');
+    return result;
+  }
+
+  /* =====================================================
+   * 4) دوال DOM والتحميل الكسول
    * ===================================================== */
 
   /**
@@ -341,6 +431,48 @@
   }
 
   /**
+   * عنصر بديل يظهر مكان الصورة الفارغة أو المعطوبة، بألوان النظام نفسه.
+   * @param {Palette} palette
+   * @param {string} [label=PLACEHOLDER_LABEL]
+   * @returns {HTMLElement}
+   */
+  function createPlaceholder(palette, label = PLACEHOLDER_LABEL) {
+    const placeholder = createElement('span', { class: 'image-placeholder', role: 'img', 'aria-label': label });
+    placeholder.style.background = buildProportionGradient(palette);
+    placeholder.style.color = pickReadableOn(palette.colors[0].hex);
+    placeholder.appendChild(createElement('span', { class: 'image-placeholder-label' }, label));
+    return placeholder;
+  }
+
+  /**
+   * يحمّل الصورة فعلياً من data-src (إن وُجد).
+   * @param {HTMLImageElement} image
+   */
+  function loadImageNow(image) {
+    const source = image.dataset.src;
+    if (!source) return;
+    image.src = source;
+    delete image.dataset.src;
+  }
+
+  /**
+   * مراقب التحميل الكسول: لا تُطلب الصورة من الشبكة إلا عند اقترابها من الشاشة.
+   * يعود للتحميل الفوري في المتصفحات التي لا تدعم IntersectionObserver.
+   * @returns {{ watch: (image: HTMLImageElement) => void }}
+   */
+  function createLazyImageLoader() {
+    if (!('IntersectionObserver' in window)) return { watch: loadImageNow };
+    const observer = new IntersectionObserver((entries, activeObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        loadImageNow(entry.target);
+        activeObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: LAZY_ROOT_MARGIN });
+    return { watch: (image) => observer.observe(image) };
+  }
+
+  /**
    * ينشئ طبقة المعاينة بكامل الشاشة ويضيفها إلى الصفحة (مخفيّة افتراضياً).
    * @returns {{ root: HTMLElement, image: HTMLImageElement, closeButton: HTMLButtonElement }}
    */
@@ -360,7 +492,7 @@
   }
 
   /* =====================================================
-   * 4) المتحكّم الرئيسي
+   * 5) المتحكّم الرئيسي
    * ===================================================== */
 
   /** التطبيق: يحتفظ بالحالة ويربط الأحداث. */
@@ -370,6 +502,7 @@
       tablist: document.getElementById('palette-tablist'),
       panel: document.getElementById('showcase-panel'),
       grid: document.getElementById('palette-grid'),
+      gridTitle: document.getElementById('palette-grid-title'),
       swatches: document.getElementById('swatches'),
       ratioBar: document.getElementById('ratio-bar'),
       ruleStack: document.getElementById('rule-stack'),
@@ -387,7 +520,18 @@
       lightbox: createLightbox(),
     };
 
-    const state = { activeIndex: 0, toastTimer: 0, swapTimer: 0 };
+    const lazyLoader = createLazyImageLoader();
+    const state = {
+      /** @type {Palette[]} */ palettes: [],
+      activeIndex: 0,
+      toastTimer: 0,
+      swapTimer: 0,
+    };
+
+    /** @returns {Palette|undefined} النظام النشط حالياً */
+    function getActivePalette() {
+      return state.palettes[state.activeIndex];
+    }
 
     /* ---------- النسخ والإشعارات ---------- */
 
@@ -420,7 +564,7 @@
         }
         throw new Error('Clipboard API غير متاحة');
       } catch (primaryError) {
-        console.warn('تعذّر النسخ عبر Clipboard API، سيتم استخدام الطريقة البديلة:', primaryError);
+        log.warn('تعذّر النسخ عبر Clipboard API، سيتم استخدام الطريقة البديلة:', primaryError);
         return legacyCopy(text);
       }
     }
@@ -439,7 +583,7 @@
       try {
         return document.execCommand('copy');
       } catch (legacyError) {
-        console.error('فشل النسخ البديل:', legacyError);
+        log.error('فشل النسخ البديل:', legacyError);
         return false;
       } finally {
         area.remove();
@@ -471,7 +615,7 @@
     /** يرسم تبويبات الأنظمة. */
     function renderTabs() {
       dom.tablist.replaceChildren();
-      PALETTES.forEach((palette, index) => {
+      state.palettes.forEach((palette, index) => {
         const isSelected = index === state.activeIndex;
         const tab = createElement('button', {
           type: 'button', role: 'tab', id: 'tab-' + palette.id,
@@ -492,14 +636,14 @@
      * @param {number} index
      */
     function handleTabKeys(event, index) {
-      const lastIndex = PALETTES.length - 1;
+      const total = state.palettes.length;
       const moves = {
         ArrowRight: index - 1, ArrowLeft: index + 1,
-        Home: 0, End: lastIndex,
+        Home: 0, End: total - 1,
       };
       if (!(event.key in moves)) return;
       event.preventDefault();
-      const target = (moves[event.key] + PALETTES.length) % PALETTES.length;
+      const target = (moves[event.key] + total) % total;
       selectPalette(target);
       dom.tablist.children[target].focus();
     }
@@ -530,6 +674,7 @@
      */
     function renderRatioBar(palette) {
       dom.ratioBar.replaceChildren();
+      const variables = buildCssVariables(palette);
       palette.colors.forEach((color, index) => {
         const segment = createElement('button', {
           type: 'button', class: 'ratio-seg',
@@ -538,7 +683,7 @@
         });
         segment.style.flexBasis = color.percentage + '%';
         segment.style.backgroundColor = color.hex;
-        segment.style.color = buildCssVariables(palette)['--c-on-' + ROLES[index].key];
+        segment.style.color = variables['--c-on-' + ROLES[index].key];
         segment.textContent = color.percentage + '%';
         segment.addEventListener('click', () => copyWithFeedback(color.hex, 'تم نسخ الكود:', color.hex));
         dom.ratioBar.appendChild(segment);
@@ -575,52 +720,128 @@
       });
     }
 
-    /** يرسم شبكة الأنظمة الستة. */
-    function renderGrid() {
+    /**
+     * صورة مصغّرة كسولة لبطاقة النظام: لا تُحمَّل إلا عند اقترابها من الشاشة.
+     * تعرض عنصراً بديلاً إن كانت الصورة فارغة أو فشل تحميلها.
+     * @param {Palette} palette
+     * @returns {HTMLElement}
+     */
+    function createThumbnail(palette) {
+      const thumb = createElement('span', { class: 'palette-thumb' });
+      const url = getImageUrl(palette);
+      if (!url) {
+        thumb.appendChild(createPlaceholder(palette));
+        return thumb;
+      }
+      const image = createElement('img', {
+        alt: palette.imageAlt, decoding: 'async', width: '992', height: '1071',
+      });
+      image.dataset.src = url;
+      image.addEventListener('error', () => {
+        log.warn('تعذّر تحميل الصورة المصغّرة:', url);
+        image.replaceWith(createPlaceholder(palette, IMAGE_ERROR_LABEL));
+      });
+      thumb.appendChild(image);
+      lazyLoader.watch(image);
+      return thumb;
+    }
+
+    /** يبني شبكة الأنظمة مرة واحدة (حتى لا تُعاد طلبات الصور عند كل اختيار). */
+    function buildGrid() {
       dom.grid.replaceChildren();
-      PALETTES.forEach((palette, index) => {
-        const isActive = index === state.activeIndex;
-        const card = createElement('button', {
-          type: 'button', class: 'palette-card', 'aria-pressed': String(isActive),
-        });
-
-        const thumb = createElement('span', { class: 'palette-thumb' });
-        thumb.appendChild(createElement('img', {
-          src: getImageUrl(palette), alt: palette.imageAlt, loading: 'lazy', width: '992', height: '1071',
-        }));
-
+      dom.gridTitle.textContent = `جميع الأنظمة اللونية (${state.palettes.length})`;
+      state.palettes.forEach((palette, index) => {
+        const card = createElement('button', { type: 'button', class: 'palette-card', 'aria-pressed': 'false' });
         const head = createElement('span', { class: 'palette-card-head' });
         head.appendChild(createElement('h4', {}, palette.shortName));
-        if (isActive) head.appendChild(createElement('span', { class: 'palette-active-tag' }, 'نشط'));
 
         const foot = createElement('span', { class: 'palette-card-foot' });
         foot.append(
           createElement('span', {}, 'معاينة النظام'),
-          createElement('span', { class: 'mono' }, palette.colors.map((c) => c.hex).join(' ')),
+          createElement('span', { class: 'mono' }, palette.colors.map((color) => color.hex).join(' ')),
         );
-        card.append(thumb, head, createMiniBar(palette), foot);
+        card.append(createThumbnail(palette), head, createMiniBar(palette), foot);
         card.addEventListener('click', () => {
           selectPalette(index);
-          document.getElementById('palette-tablist').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          dom.tablist.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
         dom.grid.appendChild(card);
       });
     }
 
+    /** يحدّث بطاقة النظام النشط في الشبكة دون إعادة بنائها. */
+    function updateGridActiveState() {
+      Array.from(dom.grid.children).forEach((card, index) => {
+        const isActive = index === state.activeIndex;
+        card.setAttribute('aria-pressed', String(isActive));
+        card.querySelector('.palette-active-tag')?.remove();
+        if (isActive) {
+          card.querySelector('.palette-card-head').appendChild(
+            createElement('span', { class: 'palette-active-tag' }, 'نشط'),
+          );
+        }
+      });
+    }
+
+    /* ---------- صورة العرض الرئيسية ---------- */
+
+    /** يزيل العنصر البديل ويُظهر الصورة الحقيقية. */
+    function clearShowcasePlaceholder() {
+      dom.image.parentElement.querySelector('.image-placeholder')?.remove();
+      dom.image.hidden = false;
+    }
+
     /**
-     * يبدّل صورة المنتج بانتقال لطيف.
+     * يعرض العنصر البديل بدل صورة العرض.
+     * @param {Palette} palette
+     * @param {string} label
+     */
+    function showShowcasePlaceholder(palette, label) {
+      clearShowcasePlaceholder();
+      dom.image.hidden = true;
+      dom.image.after(createPlaceholder(palette, label));
+    }
+
+    /**
+     * يبدّل صورة المنتج بانتقال لطيف (أو يعرض العنصر البديل إن لم تتوفر صورة).
      * @param {Palette} palette
      */
     function swapImage(palette) {
-      const nextSrc = getImageUrl(palette);
-      dom.image.alt = palette.imageAlt;
-      if (dom.image.getAttribute('src') === nextSrc) return;
       window.clearTimeout(state.swapTimer);
+      dom.image.alt = palette.imageAlt;
+      const nextSrc = getImageUrl(palette);
+      if (!nextSrc) {
+        showShowcasePlaceholder(palette, PLACEHOLDER_LABEL);
+        return;
+      }
+      clearShowcasePlaceholder();
+      if (dom.image.getAttribute('src') === nextSrc) {
+        dom.image.classList.remove('is-swapping');
+        return;
+      }
       dom.image.classList.add('is-swapping');
       state.swapTimer = window.setTimeout(() => {
         dom.image.src = nextSrc;
         dom.image.classList.remove('is-swapping');
       }, IMAGE_SWAP_MS);
+    }
+
+    /** يعرض عنصراً بديلاً إذا فشل تحميل صورة العرض. */
+    function handleShowcaseImageError() {
+      const palette = getActivePalette();
+      if (!palette || !dom.image.getAttribute('src')) return;
+      log.warn('تعذّر تحميل صورة العرض:', dom.image.src);
+      showShowcasePlaceholder(palette, IMAGE_ERROR_LABEL);
+    }
+
+    /**
+     * زر المعاينة يعمل فقط عند وجود صورة.
+     * @param {Palette} palette
+     */
+    function updatePreviewAvailability(palette) {
+      const hasImage = Boolean(palette.image);
+      dom.miniButton.disabled = !hasImage;
+      dom.miniButton.title = hasImage ? '' : PLACEHOLDER_LABEL;
     }
 
     /* ---------- التحديد ---------- */
@@ -630,16 +851,17 @@
      * @param {string} id
      */
     function persist(id) {
-      try { window.localStorage.setItem(STORAGE_KEY, id); } catch (storageError) { /* التخزين غير متاح */ }
+      try { window.localStorage.setItem(STORAGE_KEY, id); } catch (storageError) { log.debug('التخزين غير متاح', storageError); }
     }
 
     /** يقرأ آخر نظام محفوظ. @returns {number} */
     function restoreIndex() {
       try {
         const savedId = window.localStorage.getItem(STORAGE_KEY);
-        const index = PALETTES.findIndex((palette) => palette.id === savedId);
+        const index = state.palettes.findIndex((palette) => palette.id === savedId);
         return index >= 0 ? index : 0;
       } catch (storageError) {
+        log.debug('التخزين غير متاح', storageError);
         return 0;
       }
     }
@@ -649,9 +871,9 @@
      * @param {number} index
      */
     function selectPalette(index) {
-      const palette = PALETTES[index];
+      const palette = state.palettes[index];
       if (!palette) {
-        console.error('نظام لوني غير موجود، الفهرس:', index);
+        log.error('نظام لوني غير موجود، الفهرس:', index);
         return;
       }
       state.activeIndex = index;
@@ -665,20 +887,23 @@
       dom.panel.setAttribute('aria-labelledby', 'tab-' + palette.id);
 
       swapImage(palette);
+      updatePreviewAvailability(palette);
       renderTabs();
       renderRuleStack(palette);
       renderRatioBar(palette);
       renderSwatches(palette);
-      renderGrid();
+      updateGridActiveState();
       persist(palette.id);
     }
 
     /* ---------- المعاينة بكامل الشاشة ---------- */
 
-    /** يفتح صورة النظام الحالي بكامل الشاشة. */
+    /** يفتح صورة النظام الحالي بكامل الشاشة (إن وُجدت). */
     function openPreview() {
-      const palette = PALETTES[state.activeIndex];
-      dom.lightbox.image.src = getImageUrl(palette);
+      const palette = getActivePalette();
+      const url = palette && getImageUrl(palette);
+      if (!url) return;
+      dom.lightbox.image.src = url;
       dom.lightbox.image.alt = palette.imageAlt;
       dom.lightbox.root.hidden = false;
       document.body.classList.add('is-lightbox-open');
@@ -701,7 +926,7 @@
         if (event.target === dom.lightbox.root) closePreview();
       });
       dom.lightbox.image.addEventListener('error', () => {
-        console.error('تعذّر تحميل الصورة:', dom.lightbox.image.src);
+        log.error('تعذّر تحميل الصورة:', dom.lightbox.image.src);
         closePreview();
         showToast('تعذّر تحميل الصورة، تحقق من اسمها في مجلد images', true);
       });
@@ -714,10 +939,14 @@
 
     /** أزرار نسخ المتغيّرات والأكواد الثلاثة. */
     function bindCopyButtons() {
-      dom.copyCssButton.addEventListener('click', () =>
-        copyWithFeedback(buildCssSnippet(PALETTES[state.activeIndex]), 'تم نسخ متغيّرات CSS'));
+      dom.copyCssButton.addEventListener('click', () => {
+        const palette = getActivePalette();
+        if (palette) copyWithFeedback(buildCssSnippet(palette), 'تم نسخ متغيّرات CSS');
+      });
       dom.copyAllButton.addEventListener('click', () => {
-        const codes = PALETTES[state.activeIndex].colors.map((color) => color.hex).join(', ');
+        const palette = getActivePalette();
+        if (!palette) return;
+        const codes = palette.colors.map((color) => color.hex).join(', ');
         copyWithFeedback(codes, 'تم نسخ الأكواد:', codes);
       });
     }
@@ -759,16 +988,43 @@
       document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
     }
 
+    /**
+     * يعرض رسالة خطأ واضحة بدل معرض فارغ عند فشل تحميل ملف الأنظمة.
+     * (لا تسرّب تفاصيل تقنية للمستخدم؛ التفاصيل تذهب إلى وحدة التحكم.)
+     */
+    function renderLoadError() {
+      dom.tablist.replaceChildren(createElement(
+        'p',
+        { class: 'load-error', role: 'alert' },
+        'تعذّر تحميل الأنظمة اللونية. شغّل الموقع عبر خادم محلي (وليس بفتح الملف مباشرة) وتأكد من وجود ملف color palettes.json بجانب index.html.',
+      ));
+      dom.panel.hidden = true;
+    }
+
     /** نقطة البدء. */
-    function init() {
+    async function init() {
       document.querySelectorAll('.section-head, .rule-item, .showcase, .client-card, .all-palettes')
         .forEach((element) => element.classList.add('reveal'));
       document.documentElement.classList.add('js');
-      selectPalette(restoreIndex());
+      dom.image.addEventListener('error', handleShowcaseImageError);
       bindCopyButtons();
       bindPreview();
       bindNavigation();
       bindScrollEffects();
+
+      try {
+        const { palettes, errors } = await fetchPalettes();
+        errors.forEach(({ index, message }) => log.warn(`تم تخطي النظام رقم ${index + 1}: ${message}`));
+        state.palettes = palettes;
+        log.info(`تم تحميل ${palettes.length} نظام لوني`);
+      } catch (loadError) {
+        log.error('فشل تحميل الأنظمة اللونية:', loadError);
+        renderLoadError();
+        return;
+      }
+
+      buildGrid();
+      selectPalette(restoreIndex());
     }
 
     return { init };
@@ -781,7 +1037,8 @@
   const colorUtils = {
     hexToRgb, rgbToHex, relativeLuminance, contrastRatio, pickReadableOn,
     mixColors, ensureReadableText, buildCssVariables, buildCssSnippet, getImageUrl,
-    PALETTES, MIN_TEXT_CONTRAST,
+    buildProportionGradient, normalizePalette, normalizePalettes, fetchPalettes,
+    MIN_TEXT_CONTRAST,
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -789,9 +1046,9 @@
   } else {
     global.ColorPalettes = colorUtils;
     try {
-      createApp().init();
-    } catch (initError) {
-      console.error('فشل تشغيل الموقع:', initError);
+      createApp().init().catch((initError) => log.error('فشل تشغيل الموقع:', initError));
+    } catch (setupError) {
+      log.error('فشل تجهيز الموقع:', setupError);
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
