@@ -26,6 +26,31 @@
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  </svg>
+
+  <!-- فلاتر محاكاة عمى الألوان (تُعرَّف مرة واحدة وتُطبَّق من style.css عبر filter: url(#cvd-*)) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+    <filter id="cvd-protanopia" color-interpolation-filters="linearRGB">
+      <feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0
+          0.114503 0.786281 0.099216 0 0
+          -0.003882 -0.048116 1.051998 0 0
+          0 0 0 1 0"/>
+    </filter>
+    <filter id="cvd-deuteranopia" color-interpolation-filters="linearRGB">
+      <feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0
+          0.280085 0.672501 0.047413 0 0
+          -0.01182 0.04294 0.968881 0 0
+          0 0 0 1 0"/>
+    </filter>
+    <filter id="cvd-tritanopia" color-interpolation-filters="linearRGB">
+      <feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0
+          -0.078411 0.930809 0.147602 0 0
+          0.004733 0.691367 0.3039 0 0
+          0 0 0 1 0"/>
+    </filter>
+    </defs>
   </svg>
 
   <!-- ============ الترويسة ============ -->
@@ -134,6 +159,23 @@
         <!-- تبويبات الأنظمة (تُملأ من color palettes.json) -->
         <div class="tablist" id="palette-tablist" role="tablist" aria-label="اختر نظام الألوان"></div>
 
+        <!-- شريط أدوات المعرض: زر واحد يفتح قائمة (تصدير · صيغة اللون · محاكاة عمى الألوان) -->
+        <div class="showcase-toolbar" id="showcase-toolbar">
+          <p class="sim-banner" id="sim-banner" role="status" hidden>
+            <span>وضع المحاكاة: <strong id="sim-banner-label" dir="ltr"></strong></span>
+            <button class="sim-banner-stop" type="button" id="sim-stop-btn">إيقاف</button>
+          </p>
+          <div class="settings-menu" id="settings-menu">
+            <button class="btn btn-ghost settings-trigger" type="button" id="settings-trigger"
+                    aria-haspopup="menu" aria-expanded="false" aria-controls="settings-popup">
+              <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>
+              نسخ / تصدير
+            </button>
+            <!-- يُملأ من script.js (عناصر menuitem / menuitemradio) -->
+            <div class="settings-popup" id="settings-popup" role="menu" aria-labelledby="settings-trigger" hidden></div>
+          </div>
+        </div>
+
         <!-- لوحة العرض -->
         <article class="card showcase" id="showcase-panel" role="tabpanel" tabindex="0">
           <figure class="showcase-figure">
@@ -176,10 +218,6 @@
             </div>
 
             <div class="showcase-actions">
-              <button class="btn btn-accent" type="button" id="copy-css-btn">
-                <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>
-                نسخ متغيرات CSS
-              </button>
               <button class="btn btn-ghost" type="button" id="copy-all-btn">
                 <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
                 نسخ الأكواد الثلاثة

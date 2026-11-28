@@ -465,3 +465,72 @@ ul { margin: 0; padding: 0; list-style: none; }
   display: grid; place-items: center; background: #fff; color: var(--ink);
 }
 body.is-lightbox-open { overflow: hidden; }
+
+/* ---------- 15) فاحص التباين داخل بطاقات الألوان ---------- */
+.swatch-wcag { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.wcag-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+.wcag-ratio { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* النتيجة تُفهم بالنص أولاً؛ اللون تعزيز فقط */
+.wcag-badge { margin-inline-start: auto; padding: 0 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.7; }
+.wcag-badge--aaa, .wcag-badge--aa { color: #166534; background: #DCFCE7; }
+.wcag-badge--fail { color: #991B1B; background: #FEE2E2; }
+
+/* أكواد RGB/HSL أطول من HEX: تصغير الخط والسماح بالالتفاف داخل معاينة اللون */
+.swatches[data-format="rgb"] .swatch-color,
+.swatches[data-format="hsl"] .swatch-color { font-size: 11px; flex-wrap: wrap; align-content: flex-end; gap: 4px; overflow-wrap: anywhere; }
+.swatches[data-format="rgb"] .swatch-hex,
+.swatches[data-format="hsl"] .swatch-hex { font-size: 12px; }
+
+/* ---------- 16) شريط أدوات المعرض وقائمة الإعدادات ---------- */
+.showcase-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-3); }
+.settings-menu { position: relative; margin-inline-start: auto; }
+
+.settings-popup {
+  position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 60;
+  min-width: 250px; max-height: min(70vh, 520px); overflow-y: auto; padding: var(--space-2);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
+  animation: toast-in 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.menu-group + .menu-group { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
+.menu-group-title { display: block; padding: 4px 12px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink);
+  font-size: 15px; font-weight: 500; text-align: start;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+.menu-item .icon { width: 16px; height: 16px; }
+.menu-item:hover, .menu-item:focus-visible { background: var(--surface-low); }
+.menu-item:focus-visible { outline-offset: -3px; }
+.menu-item[aria-checked="true"] { font-weight: 700; color: var(--c-accent-text); }
+.menu-item[aria-checked="false"] .icon { visibility: hidden; }
+
+/* شريط وضع المحاكاة */
+.sim-banner {
+  display: inline-flex; align-items: center; gap: var(--space-3);
+  padding: 6px; padding-inline-start: 16px; border-radius: 999px;
+  background: var(--ink); color: #fff; font-size: 14px; font-weight: 600;
+}
+.sim-banner-stop { padding: 2px 14px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; }
+.sim-banner-stop:focus-visible { outline-color: #fff; }
+
+/* ---------- 17) محاكاة عمى الألوان (على العناصر المحدّدة فقط، لا على الصفحة كلها) ---------- */
+.showcase[data-cvd="protanopia"] :is(.showcase-image-wrap, .ratio-bar, .swatch, .mini-ui) { filter: url(#cvd-protanopia); }
+.showcase[data-cvd="deuteranopia"] :is(.showcase-image-wrap, .ratio-bar, .swatch, .mini-ui) { filter: url(#cvd-deuteranopia); }
+.showcase[data-cvd="tritanopia"] :is(.showcase-image-wrap, .ratio-bar, .swatch, .mini-ui) { filter: url(#cvd-tritanopia); }
+
+/* قائمة الإعدادات كلوحة سفلية على الجوال */
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@media (max-width: 600px) {
+  .settings-menu { position: static; }
+  .settings-popup {
+    position: fixed; inset-inline: 0; top: auto; bottom: 0; z-index: 85;
+    max-height: 75vh; padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0; border-bottom: 0;
+    animation: sheet-in 260ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .menu-item { padding: 14px 16px; }
+  .showcase-toolbar { justify-content: stretch; }
+  .settings-trigger { flex: 1 1 auto; }
+}
