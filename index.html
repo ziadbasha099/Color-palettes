@@ -35,6 +35,7 @@
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   </svg>
 
@@ -74,6 +75,7 @@
         <a href="#hero">الرئيسية</a>
         <a href="#rule">قاعدة 60/30/10</a>
         <a href="#showcase">الأنظمة اللونية</a>
+        <a href="#extract">استخراج الألوان</a>
         <a href="#client">عن العميل</a>
       </nav>
 
@@ -243,8 +245,55 @@
       </div>
     </section>
 
+    <!-- ============ استخراج الألوان من صورة (محلياً في المتصفح) ============ -->
+    <section class="section section-tint extract" id="extract">
+      <div class="container">
+        <header class="section-head">
+          <h2>استخراج الألوان من صورة</h2>
+          <p>ارفع صورة (حتى 4 ميجابايت) لنستخرج ألوانها الأبرز. المعالجة تتم بالكامل داخل متصفحك ولا تُرسل الصورة إلى أي خادم.</p>
+        </header>
+
+        <article class="card extract-card" id="extract-panel">
+          <div class="extract-input">
+            <label class="dropzone" id="extract-dropzone" for="extract-file">
+              <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+              <strong>اسحب الصورة هنا أو اضغط للاختيار</strong>
+              <span class="dropzone-hint">JPG · PNG · WebP · GIF — بحد أقصى 4 ميجابايت</span>
+              <input class="visually-hidden" type="file" id="extract-file" accept="image/jpeg,image/png,image/webp,image/gif">
+            </label>
+            <p class="extract-error" id="extract-error" role="alert" hidden></p>
+
+            <figure class="extract-preview-figure" id="extract-preview-figure" hidden>
+              <img class="extract-preview" id="extract-preview" alt="الصورة المرفوعة">
+              <figcaption id="extract-file-name" class="figure-caption" dir="ltr"></figcaption>
+            </figure>
+          </div>
+
+          <div class="extract-results" id="extract-results" hidden>
+            <div class="extract-controls">
+              <label class="extract-count">
+                <span>عدد الألوان</span>
+                <select id="extract-count"></select>
+              </label>
+              <button class="btn btn-ghost" type="button" id="extract-copy-all">
+                <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                نسخ كل الأكواد
+              </button>
+            </div>
+
+            <p class="extract-sim-note" id="extract-sim-note" role="status" hidden>
+              محاكاة عمى الألوان مفعّلة: <strong id="extract-sim-label" dir="ltr"></strong> — تُغيَّر من قائمة «نسخ / تصدير» في قسم الأنظمة.
+            </p>
+
+            <div class="ratio-bar extract-bar" id="extract-bar" dir="ltr" role="group" aria-label="نسب الألوان المستخرجة"></div>
+            <div class="swatches extract-swatches" id="extract-swatches"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- ============ 3) العميل ============ -->
-    <section class="section section-tint" id="client">
+    <section class="section" id="client">
       <div class="container container-narrow">
         <article class="card client-card">
           <div class="client-avatar" aria-hidden="true" dir="ltr">
@@ -288,6 +337,7 @@
         <a href="#hero">الرئيسية</a>
         <a href="#rule">قاعدة 60/30/10</a>
         <a href="#showcase">الأنظمة اللونية</a>
+        <a href="#extract">استخراج الألوان</a>
         <a href="#client">عن العميل</a>
         <a href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer"><span dir="ltr">ZiadBasha</span></a>
       </nav>

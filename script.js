@@ -51,6 +51,20 @@
   const COLOR_FORMATS = Object.freeze(['hex', 'rgb', 'hsl']);
   const CVD_NONE = 'none';
 
+  /* ثوابت استخراج الألوان من الصور */
+  const BYTES_PER_MEGABYTE = 1024 * 1024;
+  const MAX_UPLOAD_MEGABYTES = 4;
+  const MAX_UPLOAD_BYTES = MAX_UPLOAD_MEGABYTES * BYTES_PER_MEGABYTE;
+  const ACCEPTED_IMAGE_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+  const SAMPLE_MAX_DIMENSION = 120;       // أكبر بعد للصورة المصغّرة المحلَّلة (يكفي للدقة ويحفظ السرعة)
+  const OPAQUE_ALPHA_MIN = 125;           // البكسلات الأشفّ من هذا تُتجاهل
+  const RGBA_CHANNELS = 4;
+  const EXTRACT_COUNT_OPTIONS = Object.freeze([4, 6, 8, 10]);
+  const DEFAULT_EXTRACT_COUNT = 6;
+  const SHARE_DECIMALS = 1;
+  const REFINE_ITERATIONS = 6;            // جولات k-means لصقل مراكز Median Cut (ألوان أنقى)
+  const MIN_LABELED_SHARE = 0.08;         // أصغر نسبة يُكتب نصها داخل شريط النسب
+
   /** أوضاع محاكاة عمى الألوان؛ المفتاح يطابق data-cvd في CSS ومعرّف الفلتر cvd-* في index.html. */
   const CVD_MODES = Object.freeze([
     { key: CVD_NONE, label: 'بدون' },
@@ -435,6 +449,163 @@
       `${secondary} ${secondaryStart}% ${accentStart}%, ${accent} ${accentStart}% 100%)`;
   }
 
+  /* ---------- استخراج الألوان الغالبة (Median Cut) ---------- */
+
+  /**
+   * يجمع البكسلات المعتمة من بيانات RGBA كمصفوفات [r, g, b].
+   * @param {ArrayLike<number>} rgbaData بيانات ImageData (4 قنوات لكل بكسل)
+   * @returns {number[][]}
+   */
+  function collectOpaquePixels(rgbaData) {
+    const pixels = [];
+    for (let offset = 0; offset + RGBA_CHANNELS <= rgbaData.length; offset += RGBA_CHANNELS) {
+      if (rgbaData[offset + 3] >= OPAQUE_ALPHA_MIN) {
+        pixels.push([rgbaData[offset], rgbaData[offset + 1], rgbaData[offset + 2]]);
+      }
+    }
+    return pixels;
+  }
+
+  /**
+   * القناة الأوسع مدى داخل مجموعة بكسلات.
+   * @param {number[][]} bucket
+   * @returns {{ channel: number, range: number }}
+   */
+  function widestChannel(bucket) {
+    let best = { channel: 0, range: -1 };
+    for (let channel = 0; channel < 3; channel += 1) {
+      let min = RGB_CHANNEL_MAX;
+      let max = 0;
+      bucket.forEach((pixel) => {
+        if (pixel[channel] < min) min = pixel[channel];
+        if (pixel[channel] > max) max = pixel[channel];
+      });
+      if (max - min > best.range) best = { channel, range: max - min };
+    }
+    return best;
+  }
+
+  /**
+   * يقسم المجموعة نصفين عند وسيط القناة الأوسع مدى.
+   * @param {number[][]} bucket
+   * @param {number} channel
+   * @returns {[number[][], number[][]]}
+   */
+  function splitBucket(bucket, channel) {
+    const sorted = [...bucket].sort((a, b) => a[channel] - b[channel]);
+    const middle = Math.floor(sorted.length / 2);
+    return [sorted.slice(0, middle), sorted.slice(middle)];
+  }
+
+  /**
+   * يختار أكبر مجموعة قابلة للتقسيم (أكثر من بكسل ولها تدرّج لوني).
+   * @param {Array<{ pixels: number[][], channel: number, range: number }>} buckets
+   * @returns {number} الفهرس أو -1
+   */
+  function pickBucketToSplit(buckets) {
+    let bestIndex = -1;
+    buckets.forEach((bucket, index) => {
+      const isSplittable = bucket.pixels.length > 1 && bucket.range > 0;
+      if (isSplittable && (bestIndex < 0 || bucket.pixels.length > buckets[bestIndex].pixels.length)) bestIndex = index;
+    });
+    return bestIndex;
+  }
+
+  /**
+   * يستخرج الألوان الأبرز من بيانات صورة بخوارزمية Median Cut.
+   * @param {ArrayLike<number>} rgbaData بيانات RGBA
+   * @param {number} [count=DEFAULT_EXTRACT_COUNT] عدد الألوان المطلوب (صحيح ≥ 1)
+   * @returns {Array<{ hex: string, share: number }>} مرتّبة تنازلياً بالحصة (0..1)؛ قد تقلّ عن count للصور قليلة الألوان
+   * @throws {Error} إذا كانت المدخلات غير صالحة أو الصورة شفافة بالكامل
+   * @example extractDominantColors(imageData.data, 5); // [{ hex: '#1B46C2', share: 0.41 }, ...]
+   */
+  function extractDominantColors(rgbaData, count = DEFAULT_EXTRACT_COUNT) {
+    if (!rgbaData || typeof rgbaData.length !== 'number') throw new Error('بيانات الصورة غير صالحة');
+    if (!Number.isInteger(count) || count < 1) throw new Error('عدد الألوان يجب أن يكون عدداً صحيحاً موجباً');
+    const pixels = collectOpaquePixels(rgbaData);
+    if (pixels.length === 0) throw new Error('الصورة شفافة بالكامل ولا تحتوي ألواناً');
+
+    const makeBucket = (bucketPixels) => ({ pixels: bucketPixels, ...widestChannel(bucketPixels) });
+    const buckets = [makeBucket(pixels)];
+    while (buckets.length < count) {
+      const index = pickBucketToSplit(buckets);
+      if (index < 0) break;
+      const [lower, upper] = splitBucket(buckets[index].pixels, buckets[index].channel);
+      buckets.splice(index, 1, makeBucket(lower), makeBucket(upper));
+    }
+    const seeds = buckets.map((bucket) => averageBucket(bucket.pixels));
+    return refineClusters(pixels, seeds)
+      .map((cluster) => ({ hex: rgbToHex({ r: cluster.center[0], g: cluster.center[1], b: cluster.center[2] }), share: cluster.size / pixels.length }))
+      .sort((a, b) => b.share - a.share);
+  }
+
+  /**
+   * متوسط قنوات المجموعة.
+   * @param {number[][]} bucket غير فارغة
+   * @returns {number[]} [r, g, b]
+   */
+  function averageBucket(bucket) {
+    const sums = bucket.reduce((total, pixel) => [total[0] + pixel[0], total[1] + pixel[1], total[2] + pixel[2]], [0, 0, 0]);
+    return sums.map((sum) => sum / bucket.length);
+  }
+
+  /**
+   * فهرس أقرب مركز لبكسل (مسافة مربعة في RGB).
+   * @param {number[]} pixel
+   * @param {number[][]} centers
+   * @returns {number}
+   */
+  function nearestCenterIndex(pixel, centers) {
+    let bestIndex = 0;
+    let bestDistance = Infinity;
+    centers.forEach((center, index) => {
+      const distance = (pixel[0] - center[0]) ** 2 + (pixel[1] - center[1]) ** 2 + (pixel[2] - center[2]) ** 2;
+      if (distance < bestDistance) { bestDistance = distance; bestIndex = index; }
+    });
+    return bestIndex;
+  }
+
+  /**
+   * يصقل المراكز بجولات k-means: Median Cut يقسم بالعدد فقط فيخلط ألواناً متباعدة،
+   * وهذا الصقل يعيد كل بكسل لأقرب مركز فتصبح الألوان نقية وحصصها دقيقة.
+   * @param {number[][]} pixels
+   * @param {number[][]} seeds مراكز البداية
+   * @returns {Array<{ center: number[], size: number }>} العناقيد غير الفارغة فقط
+   */
+  function refineClusters(pixels, seeds) {
+    let centers = seeds;
+    let sizes = [];
+    for (let round = 0; round < REFINE_ITERATIONS; round += 1) {
+      const groups = centers.map(() => []);
+      pixels.forEach((pixel) => groups[nearestCenterIndex(pixel, centers)].push(pixel));
+      const kept = groups.filter((group) => group.length > 0);
+      centers = kept.map(averageBucket);
+      sizes = kept.map((group) => group.length);
+    }
+    return centers.map((center, index) => ({ center, size: sizes[index] }));
+  }
+
+  /**
+   * يتحقق من ملف الصورة المرفوع (النوع والحجم).
+   * @param {{ type: string, size: number }|null|undefined} file
+   * @throws {Error} برسالة عربية مناسبة للمستخدم
+   */
+  function validateImageFile(file) {
+    if (!file) throw new Error('لم يتم اختيار ملف');
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) throw new Error('نوع الملف غير مدعوم. اختر صورة JPG أو PNG أو WebP أو GIF');
+    if (file.size <= 0) throw new Error('الملف فارغ');
+    if (file.size > MAX_UPLOAD_BYTES) throw new Error(`حجم الصورة يتجاوز ${MAX_UPLOAD_MEGABYTES} ميجابايت`);
+  }
+
+  /**
+   * يعرض حصة اللون كنسبة مئوية نصية.
+   * @param {number} share من 0 إلى 1
+   * @returns {string} مثل "41.2"
+   */
+  function formatShare(share) {
+    return (share * PERCENT_MAX).toFixed(SHARE_DECIMALS);
+  }
+
   /* =====================================================
    * 3) تحميل البيانات والتحقق منها
    * ===================================================== */
@@ -751,6 +922,43 @@
   }
 
   /**
+   * يفك ترميز صورة من رابط محلي (blob).
+   * @param {string} url
+   * @returns {Promise<HTMLImageElement>}
+   * @throws {Error} إذا كانت الصورة تالفة أو غير قابلة للقراءة
+   */
+  function loadImageElement(url) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('تعذّر قراءة الصورة، قد تكون تالفة'));
+      image.src = url;
+    });
+  }
+
+  /**
+   * يرسم الصورة مصغّرة على canvas ويعيد بياناتها (RGBA) لتحليلها محلياً.
+   * @param {HTMLImageElement} image
+   * @returns {Uint8ClampedArray}
+   * @throws {Error} إذا كانت أبعاد الصورة صفرية أو تعذّر إنشاء canvas
+   */
+  function readImagePixels(image) {
+    const { naturalWidth, naturalHeight } = image;
+    if (!naturalWidth || !naturalHeight) throw new Error('أبعاد الصورة غير صالحة');
+    const scale = Math.min(1, SAMPLE_MAX_DIMENSION / Math.max(naturalWidth, naturalHeight));
+    const width = Math.max(1, Math.round(naturalWidth * scale));
+    const height = Math.max(1, Math.round(naturalHeight * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) throw new Error('المتصفح لا يدعم معالجة الصور');
+    context.drawImage(image, 0, 0, width, height);
+    return context.getImageData(0, 0, width, height).data;
+  }
+
+  /**
    * ينشئ طبقة المعاينة بكامل الشاشة ويضيفها إلى الصفحة (مخفيّة افتراضياً).
    * @returns {{ root: HTMLElement, image: HTMLImageElement, closeButton: HTMLButtonElement }}
    */
@@ -802,6 +1010,20 @@
       navToggle: document.getElementById('nav-toggle'),
       nav: document.getElementById('main-nav'),
       lightbox: createLightbox(),
+      extractRoot: document.getElementById('extract'),
+      extractDropzone: document.getElementById('extract-dropzone'),
+      extractFile: document.getElementById('extract-file'),
+      extractError: document.getElementById('extract-error'),
+      extractPreviewFigure: document.getElementById('extract-preview-figure'),
+      extractPreview: document.getElementById('extract-preview'),
+      extractFileName: document.getElementById('extract-file-name'),
+      extractResults: document.getElementById('extract-results'),
+      extractCount: document.getElementById('extract-count'),
+      extractCopyAll: document.getElementById('extract-copy-all'),
+      extractSimNote: document.getElementById('extract-sim-note'),
+      extractSimLabel: document.getElementById('extract-sim-label'),
+      extractBar: document.getElementById('extract-bar'),
+      extractSwatches: document.getElementById('extract-swatches'),
     };
 
     const lazyLoader = createLazyImageLoader();
@@ -810,6 +1032,10 @@
       activeIndex: 0,
       /** @type {'hex'|'rgb'|'hsl'} */ colorFormat: DEFAULT_COLOR_FORMAT,
       cvdMode: CVD_NONE,      // لا يُحفظ: يعود لـ"بدون" عند إعادة التحميل
+      /** @type {Uint8ClampedArray|null} */ extractedPixels: null,
+      /** @type {Array<{ hex: string, share: number, name: string }>} */ extractedColors: [],
+      extractCount: DEFAULT_EXTRACT_COUNT,
+      previewUrl: '',
       toastTimer: 0,
       swapTimer: 0,
     };
@@ -1003,34 +1229,42 @@
     function renderSwatches(palette) {
       dom.swatches.replaceChildren();
       dom.swatches.dataset.format = state.colorFormat;
-      const variables = buildCssVariables(palette);
-      palette.colors.forEach((color, index) => {
-        const role = ROLES[index];
-        const report = buildContrastReport(color.hex);
-        const contrastSummary = report
-          .map((entry) => `${entry.label} ${entry.ratio.toFixed(CONTRAST_DECIMALS)} ${WCAG_LEVEL_LABELS[entry.level]}`)
-          .join('، ');
-        const button = createElement('button', {
-          type: 'button', class: 'swatch',
-          'aria-label': `نسخ ${color.name} ${getColorCode(color)} — التباين: ${contrastSummary}`,
-        });
-
-        const preview = createElement('span', { class: 'swatch-color' });
-        preview.style.backgroundColor = color.hex;
-        preview.style.color = variables['--c-on-' + role.key];
-        preview.append(createElement('span', { dir: 'ltr' }, getColorCode(color)), createIcon('i-copy'));
-
-        const meta = createElement('span', { class: 'swatch-meta' });
-        meta.append(
-          createElement('span', { class: 'swatch-role' }, `${color.percentage}% ${color.role}`),
-          createElement('span', { class: 'swatch-name' }, color.name),
-          createElement('span', { class: 'swatch-hex' }, getColorCode(color)),
-          createContrastList(report),
-        );
-        button.append(preview, meta);
-        button.addEventListener('click', () => copyColorCode(color, button));
-        dom.swatches.appendChild(button);
+      palette.colors.forEach((color) => {
+        dom.swatches.appendChild(createSwatchButton(color, `${color.percentage}% ${color.role}`));
       });
+    }
+
+    /**
+     * بطاقة لون قابلة للنسخ (تُستخدم للأنظمة والألوان المستخرجة معاً).
+     * @param {{ hex: string, name: string }} color
+     * @param {string} roleText النص الصغير فوق الاسم (الدور/النسبة)
+     * @returns {HTMLButtonElement}
+     */
+    function createSwatchButton(color, roleText) {
+      const report = buildContrastReport(color.hex);
+      const contrastSummary = report
+        .map((entry) => `${entry.label} ${entry.ratio.toFixed(CONTRAST_DECIMALS)} ${WCAG_LEVEL_LABELS[entry.level]}`)
+        .join('، ');
+      const button = createElement('button', {
+        type: 'button', class: 'swatch',
+        'aria-label': `نسخ ${color.name} ${getColorCode(color)} — التباين: ${contrastSummary}`,
+      });
+
+      const preview = createElement('span', { class: 'swatch-color' });
+      preview.style.backgroundColor = color.hex;
+      preview.style.color = pickReadableOn(color.hex);
+      preview.append(createElement('span', { dir: 'ltr' }, getColorCode(color)), createIcon('i-copy'));
+
+      const meta = createElement('span', { class: 'swatch-meta' });
+      meta.append(
+        createElement('span', { class: 'swatch-role' }, roleText),
+        createElement('span', { class: 'swatch-name' }, color.name),
+        createElement('span', { class: 'swatch-hex' }, getColorCode(color)),
+        createContrastList(report),
+      );
+      button.append(preview, meta);
+      button.addEventListener('click', () => copyColorCode(color, button));
+      return button;
     }
 
     /**
@@ -1326,6 +1560,7 @@
       refreshMenuChecks();
       const palette = getActivePalette();
       if (palette) renderColorViews(palette);
+      renderExtractedColors();
     }
 
     /**
@@ -1343,6 +1578,7 @@
       if (isActive) dom.panel.dataset.cvd = mode; else delete dom.panel.dataset.cvd;
       dom.simLabel.textContent = entry.label;
       dom.simBanner.hidden = !isActive;
+      syncExtractCvd(mode, entry.label);
       refreshMenuChecks();
     }
 
@@ -1437,6 +1673,137 @@
       });
     }
 
+    /* ---------- استخراج الألوان من صورة ---------- */
+
+    /**
+     * يرسم شريط النسب وبطاقات الألوان المستخرجة بصيغة اللون الحالية.
+     * لا يفعل شيئاً إن لم تُستخرج ألوان بعد.
+     */
+    function renderExtractedColors() {
+      const { extractedColors } = state;
+      if (extractedColors.length === 0) return;
+      dom.extractBar.replaceChildren();
+      dom.extractSwatches.replaceChildren();
+      dom.extractSwatches.dataset.format = state.colorFormat;
+
+      extractedColors.forEach((color) => {
+        const percent = formatShare(color.share);
+        const code = getColorCode(color);
+        const segment = createElement('button', {
+          type: 'button', class: 'ratio-seg',
+          'aria-label': `${percent}% ${color.name} — نسخ ${code}`, title: code,
+        });
+        segment.style.flexBasis = color.share * PERCENT_MAX + '%';
+        segment.style.backgroundColor = color.hex;
+        segment.style.color = pickReadableOn(color.hex);
+        if (color.share >= MIN_LABELED_SHARE) segment.textContent = percent + '%';
+        segment.addEventListener('click', () => copyColorCode(color));
+        dom.extractBar.appendChild(segment);
+        dom.extractSwatches.appendChild(createSwatchButton(color, `${percent}%`));
+      });
+    }
+
+    /** يستخرج الألوان من آخر صورة محمّلة بالعدد المختار ويعرضها. */
+    function runExtraction() {
+      if (!state.extractedPixels) return;
+      const colors = extractDominantColors(state.extractedPixels, state.extractCount);
+      state.extractedColors = colors.map((color, index) => ({ ...color, name: `لون ${index + 1}` }));
+      dom.extractResults.hidden = false;
+      renderExtractedColors();
+    }
+
+    /**
+     * يعرض رسالة خطأ في قسم الاستخراج أو يخفيها.
+     * @param {string} [message='']
+     */
+    function setExtractError(message = '') {
+      dom.extractError.textContent = message;
+      dom.extractError.hidden = !message;
+    }
+
+    /**
+     * يعرض الصورة المرفوعة ويحرّر رابط الصورة السابقة من الذاكرة.
+     * @param {string} url رابط blob
+     * @param {string} fileName
+     */
+    function showPreview(url, fileName) {
+      if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
+      state.previewUrl = url;
+      dom.extractPreview.src = url;
+      dom.extractFileName.textContent = fileName;
+      dom.extractPreviewFigure.hidden = false;
+    }
+
+    /**
+     * يعالج ملفاً مرفوعاً: تحقق → فك ترميز → استخراج. الأخطاء تظهر للمستخدم بلا إيقاف التطبيق.
+     * @param {File|undefined} file
+     * @returns {Promise<void>}
+     */
+    async function handleImageFile(file) {
+      setExtractError();
+      let url = '';
+      try {
+        validateImageFile(file);
+        url = URL.createObjectURL(file);
+        const pixels = readImagePixels(await loadImageElement(url));
+        state.extractedPixels = pixels;
+        showPreview(url, file.name);
+        url = '';                       // انتقلت ملكية الرابط إلى showPreview
+        runExtraction();
+      } catch (extractError) {
+        log.error('فشل استخراج الألوان:', extractError);
+        setExtractError(extractError.message);
+      } finally {
+        if (url) URL.revokeObjectURL(url);
+      }
+    }
+
+    /** ينسخ أكواد كل الألوان المستخرجة بالصيغة المختارة. */
+    function copyExtractedCodes() {
+      if (state.extractedColors.length === 0) return;
+      const codes = state.extractedColors.map(getColorCode).join(', ');
+      copyWithFeedback(codes, 'تم نسخ الأكواد:', codes);
+    }
+
+    /**
+     * يحدّث وسم data-cvd ورسالة التنبيه في قسم الاستخراج.
+     * @param {string} mode
+     * @param {string} label
+     */
+    function syncExtractCvd(mode, label) {
+      const isActive = mode !== CVD_NONE;
+      if (isActive) dom.extractRoot.dataset.cvd = mode; else delete dom.extractRoot.dataset.cvd;
+      dom.extractSimLabel.textContent = label;
+      dom.extractSimNote.hidden = !isActive;
+    }
+
+    /** يربط رفع الملف والسحب والإفلات وقائمة عدد الألوان. */
+    function bindExtraction() {
+      EXTRACT_COUNT_OPTIONS.forEach((count) => {
+        const option = createElement('option', { value: String(count) }, String(count));
+        option.selected = count === state.extractCount;
+        dom.extractCount.appendChild(option);
+      });
+      dom.extractCount.addEventListener('change', () => {
+        state.extractCount = Number(dom.extractCount.value);
+        runExtraction();
+      });
+      dom.extractFile.addEventListener('change', () => {
+        handleImageFile(dom.extractFile.files[0]);
+        dom.extractFile.value = '';     // يسمح باختيار الملف نفسه مرة أخرى
+      });
+      ['dragenter', 'dragover'].forEach((type) => dom.extractDropzone.addEventListener(type, (event) => {
+        event.preventDefault();
+        dom.extractDropzone.classList.add('is-dragging');
+      }));
+      ['dragleave', 'drop'].forEach((type) => dom.extractDropzone.addEventListener(type, (event) => {
+        event.preventDefault();
+        dom.extractDropzone.classList.remove('is-dragging');
+      }));
+      dom.extractDropzone.addEventListener('drop', (event) => handleImageFile(event.dataTransfer.files[0]));
+      dom.extractCopyAll.addEventListener('click', copyExtractedCodes);
+    }
+
     /* ---------- الأحداث ---------- */
 
     /** أزرار نسخ المتغيّرات والأكواد الثلاثة. */
@@ -1502,13 +1869,14 @@
 
     /** نقطة البدء. */
     async function init() {
-      document.querySelectorAll('.section-head, .rule-item, .showcase, .client-card, .all-palettes')
+      document.querySelectorAll('.section-head, .rule-item, .showcase, .extract-card, .client-card, .all-palettes')
         .forEach((element) => element.classList.add('reveal'));
       document.documentElement.classList.add('js');
       dom.image.addEventListener('error', handleShowcaseImageError);
       bindCopyButtons();
       bindPreview();
       bindSettingsMenu();
+      bindExtraction();
       bindNavigation();
       bindScrollEffects();
 
@@ -1542,7 +1910,8 @@
     buildProportionGradient, normalizePalette, normalizePalettes, fetchPalettes,
     getWcagLevel, buildContrastReport, rgbToHsl, formatColor,
     buildScssSnippet, buildTailwindSnippet, buildJsonSnippet,
-    EXPORT_FORMATS, COLOR_FORMATS, CVD_MODES,
+    extractDominantColors, validateImageFile, formatShare,
+    EXPORT_FORMATS, COLOR_FORMATS, CVD_MODES, MAX_UPLOAD_BYTES,
     MIN_TEXT_CONTRAST, AAA_MIN_RATIO, AA_MIN_RATIO,
   };
 
