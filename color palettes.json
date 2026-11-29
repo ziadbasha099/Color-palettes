@@ -138,7 +138,7 @@
       "short_name": "أزرق جليدي • كحلي • أصفر ليموني",
       "product_example": "تذاكر تزلج ومنتجع جبلي (ALTAVAL POWDER)",
       "description": "تباين شتوي منعش يجمع بين سماء الأزرق الجليدي وعمق الكحلي مع حيوية الأصفر الليموني لإبراز العناوين وعناصر الدعوة لاتخاذ إجراء.",
-      "image": "",
+      "image": "screen_12 White Blue.jpg",
       "colors": [
         { "role": "أساسي", "percentage": 60, "name": "أزرق جليدي", "hex": "#62A7EA" },
         { "role": "ثانوي", "percentage": 30, "name": "كحلي", "hex": "#0C1B48" },
@@ -150,7 +150,7 @@
       "short_name": "رمادي سحابي • كحلي • وردي شفق",
       "product_example": "ملجأ جبلي ورحلات شروق (REFUGIO ALBA)",
       "description": "أجواء جبلية هادئة تمزج ضباب الرمادي السحابي وكحلي العمق مع توهج وردي الشفق الجبلي على قمم الجبال.",
-      "image": "",
+      "image": "screen_13 Beige.jpg",
       "colors": [
         { "role": "أساسي", "percentage": 60, "name": "رمادي سحابي", "hex": "#B5CEE6" },
         { "role": "ثانوي", "percentage": 30, "name": "كحلي", "hex": "#162644" },
@@ -162,7 +162,7 @@
       "short_name": "أسود • أبيض • وردي صارخ",
       "product_example": "سماعات لاسلكية بتفاصيل صوتية (HEAR EVERY DETAIL)",
       "description": "طابع داكن عصري يرتكز على عمق الأسود ووضوح الأبيض مع نبض الوردي الصارخ لإبراز التفاصيل والمنتج.",
-      "image": "",
+      "image": "screen_14 Pink.jpg",
       "colors": [
         { "role": "أساسي", "percentage": 60, "name": "أسود", "hex": "#020106" },
         { "role": "ثانوي", "percentage": 30, "name": "أبيض", "hex": "#F2EFEA" },
