@@ -37,6 +37,8 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <!-- جديد: أيقونة الخلط العشوائي لزر الهبوط -->
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
   <!-- فلاتر محاكاة عمى الألوان (تُعرَّف مرة واحدة وتُطبَّق من style.css عبر filter: url(#cvd-*)) -->
@@ -91,44 +93,81 @@
 
   <main id="main">
 
-    <!-- ============ 1) صفحة الهبوط ============ -->
-    <section class="hero section" id="hero">
+    <!-- ============ 1) صفحة الهبوط (مُعاد تصميمها) ============ -->
+    <section class="hero section" id="hero" aria-labelledby="hero-title">
+      <!-- خلفية زخرفية خفيفة: أشكال لونية + شبكة نقاط (بلا صور ولا blur) -->
+      <div class="hero-bg" aria-hidden="true">
+        <span class="orb orb--secondary"></span>
+        <span class="orb orb--accent"></span>
+        <span class="orb orb--dominant"></span>
+      </div>
+
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="pill">
-            <span class="pill-dot" aria-hidden="true"></span>
-            مختبر التوازن اللوني • <span dir="ltr">ZiadBasha</span>
-          </span>
-
-          <h1 class="hero-title">
-            اكتشف سحر التناغم اللوني بقاعدة
-            <span class="ratio-text" dir="ltr">60 / 30 / 10</span>
-          </h1>
-
-          <p class="lead">
-            <strong dir="ltr">Color palettes</strong> أداة تفاعلية تُريك كيف تتوزع الألوان في التصميم الناجح:
-            لون أساسي هادئ يحمل المشهد، ولون ثانوي يدعمه، ولمسة لافتة تقود العين إلى ما يهم.
-            جرّب أنظمة جاهزة على منتجات حقيقية، وانسخ أكواد <span dir="ltr">HEX</span> بنقرة واحدة.
+          <!-- علامة القسم: بطاقة عيّنة لون (شريط 60/30/10 + نص) بدل الشارة الدائرية -->
+          <p class="hero-tag" style="--i:0">
+            <span class="tag-chip" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="tag-text">
+              <strong>مختبر التوازن اللوني</strong>
+              <small dir="ltr">Color Lab · ZiadBasha</small>
+            </span>
           </p>
 
-          <div class="hero-actions">
+          <h1 class="hero-title" id="hero-title" style="--i:1">
+            لوّن <span class="hl">بتوازن</span>،<br>لا بالصدفة
+          </h1>
+
+          <p class="lead" style="--i:2">
+            <strong dir="ltr">Color palettes</strong> يُريك كيف تُبنى الألوان في التصميم الناجح:
+            لون أساسي يحمل المشهد، وثانوي يدعمه، ولمسة لافتة تقود العين.
+            جرّب أنظمة جاهزة على منتجات حقيقية وانسخ أكواد <span dir="ltr">HEX</span> بنقرة.
+          </p>
+
+          <!-- المعادلة بصرياً: عرض كل جزء يمثّل نسبته الفعلية -->
+          <ul class="ratio-ribbon" style="--i:3" aria-label="قاعدة التوازن اللوني: 60 أساسي، 30 ثانوي، 10 لافت">
+            <li class="ribbon-item ribbon-item--dominant">
+              <span class="ribbon-bar"><b><span data-count="60">60</span>%</b></span>
+              <span class="ribbon-caption">أساسي</span>
+            </li>
+            <li class="ribbon-item ribbon-item--secondary" style="--i:1">
+              <span class="ribbon-bar"><b><span data-count="30">30</span>%</b></span>
+              <span class="ribbon-caption">ثانوي</span>
+            </li>
+            <li class="ribbon-item ribbon-item--accent" style="--i:2">
+              <span class="ribbon-bar"><b><span data-count="10">10</span>%</b></span>
+              <span class="ribbon-caption">لافت</span>
+            </li>
+          </ul>
+
+          <div class="hero-actions" style="--i:4">
             <a class="btn btn-accent btn-lg" href="#showcase">
               <svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>
               استكشف الأنظمة اللونية
             </a>
-            <a class="btn btn-ghost btn-lg" href="#client">ZiadBasha</a>
+            <button class="btn btn-ghost btn-lg" type="button" id="hero-shuffle">
+              <svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg>
+              جرّب نظاماً عشوائياً
+            </button>
           </div>
         </div>
 
-        <!-- بطاقة النسب الحيّة (تُملأ عبر JS) -->
-        <article class="rule-card card" aria-labelledby="rule-card-title">
-          <header class="rule-card-head">
-            <h2 id="rule-card-title">معادلة التوازن البصري</h2>
-            <p>اضغط أي لون لنسخ كوده</p>
-          </header>
-          <div class="rule-stack" id="rule-stack" role="group" aria-label="توزيع الألوان 60 و30 و10"></div>
-        </article>
+        <!-- المنصّة الحيّة: كتل النسب تتبع النظام النشط (يملأها script.js داخل #rule-stack) -->
+        <div class="hero-stage" id="hero-stage">
+          <span class="float-chip float-chip--dominant" aria-hidden="true">60%</span>
+          <span class="float-chip float-chip--secondary" aria-hidden="true">30%</span>
+          <span class="float-chip float-chip--accent" aria-hidden="true">10%</span>
+
+          <article class="rule-card card" aria-labelledby="rule-card-title">
+            <header class="rule-card-head">
+              <h2 id="rule-card-title">معادلة التوازن البصري</h2>
+              <p>اضغط أي لون لنسخ كوده</p>
+            </header>
+            <div class="rule-stack" id="rule-stack" role="group" aria-label="توزيع الألوان 60 و30 و10"></div>
+          </article>
+        </div>
       </div>
+
+      <a class="scroll-cue" href="#rule" aria-label="انتقل إلى شرح القاعدة"><span></span></a>
     </section>
 
     <!-- ============ شرح القاعدة ============ -->

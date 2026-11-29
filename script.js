@@ -1926,3 +1926,195 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/**
+ * ===== صفحة الهبوط (Landing) =====
+ * عدّاد 60/30/10 · زر النظام العشوائي · إمالة المنصّة · إيقاف الحركة خارج الشاشة.
+ * كتلة مستقلة لا تلمس منطق التطبيق أعلاه؛ تبدّل النظام بالنقر على تبويباته.
+ */
+(function (global) {
+  'use strict';
+
+  /* ---------- الثوابت ---------- */
+  const LOG_PREFIX = '[Color palettes · landing]';
+  const COUNT_DURATION_MS = 900;
+  const COUNT_START_DELAY_MS = 300;
+  const MAX_TILT_DEGREES = 4;
+  const TILT_FULL_SCALE = 2;                       // يحوّل الإحداثي المعياري (0..1) إلى (-1..1)
+  const TILT_RESET_DEGREES = '0deg';
+  const OFFSCREEN_THRESHOLD = 0;
+  const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+  const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
+  const TAB_SELECTOR = '#palette-tablist [role="tab"]';
+
+  const log = Object.freeze({
+    warn: (...args) => console.warn(LOG_PREFIX, ...args),
+    error: (...args) => console.error(LOG_PREFIX, ...args),
+  });
+
+  /* ---------- دوال نقية (قابلة للاختبار بـ Node) ---------- */
+
+  /**
+   * منحنى تباطؤ تكعيبي.
+   * @param {number} progress من 0 إلى 1
+   * @returns {number}
+   */
+  function easeOutCubic(progress) {
+    const clamped = Math.min(1, Math.max(0, progress));
+    return 1 - Math.pow(1 - clamped, 3);
+  }
+
+  /**
+   * يختار فهرساً عشوائياً مختلفاً عن الحالي.
+   * @param {number} total عدد العناصر (صحيح ≥ 1)
+   * @param {number} currentIndex الفهرس الحالي (قد يكون -1 إن لم يُعرف)
+   * @returns {number}
+   * @throws {RangeError} إذا كان total غير صالح
+   * @example pickRandomIndex(5, 2); // 0 أو 1 أو 3 أو 4
+   */
+  function pickRandomIndex(total, currentIndex) {
+    if (!Number.isInteger(total) || total < 1) {
+      throw new RangeError('عدد الأنظمة يجب أن يكون عدداً صحيحاً موجباً: ' + String(total));
+    }
+    const isCurrentValid = Number.isInteger(currentIndex) && currentIndex >= 0 && currentIndex < total;
+    if (!isCurrentValid) return Math.floor(Math.random() * total);
+    if (total === 1) return currentIndex;
+    const offset = 1 + Math.floor(Math.random() * (total - 1));
+    return (currentIndex + offset) % total;
+  }
+
+  /**
+   * ينقل إحداثيات المؤشر إلى زوايا إمالة.
+   * @param {number} normalizedX 0..1 داخل القسم
+   * @param {number} normalizedY 0..1 داخل القسم
+   * @returns {{ tiltX: number, tiltY: number }} بالدرجات
+   */
+  function computeTilt(normalizedX, normalizedY) {
+    const centeredX = (normalizedX - 0.5) * TILT_FULL_SCALE;
+    const centeredY = (normalizedY - 0.5) * TILT_FULL_SCALE;
+    return { tiltX: -centeredY * MAX_TILT_DEGREES, tiltY: centeredX * MAX_TILT_DEGREES };
+  }
+
+  /* ---------- دوال DOM ---------- */
+
+  /** @returns {boolean} هل يفضّل المستخدم تقليل الحركة؟ */
+  function prefersReducedMotion() {
+    return global.matchMedia(REDUCED_MOTION_QUERY).matches;
+  }
+
+  /**
+   * يحرّك رقماً من 0 إلى قيمته النهائية.
+   * @param {HTMLElement} element عنصر يحمل data-count
+   */
+  function animateCounter(element) {
+    const target = Number(element.dataset.count);
+    if (!Number.isFinite(target)) {
+      log.warn('قيمة data-count غير صالحة:', element.dataset.count);
+      return;
+    }
+    element.textContent = '0';
+    const startTime = global.performance.now() + COUNT_START_DELAY_MS;
+
+    const step = (now) => {
+      const progress = (now - startTime) / COUNT_DURATION_MS;
+      element.textContent = String(Math.round(target * easeOutCubic(progress)));
+      if (progress < 1) global.requestAnimationFrame(step);
+    };
+    global.requestAnimationFrame(step);
+  }
+
+  /** يشغّل العدّادات (تُترك الأرقام النهائية كما هي عند تقليل الحركة). */
+  function initCounters() {
+    if (prefersReducedMotion()) return;
+    document.querySelectorAll('.hero [data-count]').forEach(animateCounter);
+  }
+
+  /** زر النظام العشوائي: ينقر تبويباً آخر ليتغيّر الموقع كله. */
+  function initShuffleButton() {
+    const button = document.getElementById('hero-shuffle');
+    if (!button) return;
+
+    button.addEventListener('click', () => {
+      const tabs = Array.from(document.querySelectorAll(TAB_SELECTOR));
+      if (tabs.length === 0) {
+        log.warn('لا توجد تبويبات أنظمة بعد (لم يكتمل تحميل البيانات).');
+        return;
+      }
+      const currentIndex = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+      tabs[pickRandomIndex(tabs.length, currentIndex)].click();
+    });
+  }
+
+  /**
+   * إمالة المنصّة مع المؤشر، مع تحديث واحد لكل إطار (rAF).
+   * @param {HTMLElement} hero
+   * @param {HTMLElement} stage
+   */
+  function initTilt(hero, stage) {
+    const canTilt = global.matchMedia(FINE_POINTER_QUERY).matches && !prefersReducedMotion();
+    if (!canTilt) return;
+
+    stage.classList.add('has-tilt');
+    let frameId = 0;
+    let latestEvent = null;
+
+    const applyTilt = () => {
+      frameId = 0;
+      const bounds = hero.getBoundingClientRect();
+      const { tiltX, tiltY } = computeTilt(
+        (latestEvent.clientX - bounds.left) / bounds.width,
+        (latestEvent.clientY - bounds.top) / bounds.height,
+      );
+      stage.style.setProperty('--tilt-x', tiltX.toFixed(2) + 'deg');
+      stage.style.setProperty('--tilt-y', tiltY.toFixed(2) + 'deg');
+    };
+
+    hero.addEventListener('pointermove', (event) => {
+      latestEvent = event;
+      if (!frameId) frameId = global.requestAnimationFrame(applyTilt);
+    });
+    hero.addEventListener('pointerleave', () => {
+      stage.style.setProperty('--tilt-x', TILT_RESET_DEGREES);
+      stage.style.setProperty('--tilt-y', TILT_RESET_DEGREES);
+    });
+  }
+
+  /**
+   * يوقف الحركات المستمرة عندما يكون القسم خارج الشاشة (توفير للبطارية والمعالج).
+   * @param {HTMLElement} hero
+   */
+  function initOffscreenPause(hero) {
+    if (!('IntersectionObserver' in global)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      hero.classList.toggle('is-offscreen', !entry.isIntersecting);
+    }, { threshold: OFFSCREEN_THRESHOLD });
+    observer.observe(hero);
+  }
+
+  /** نقطة البدء. */
+  function init() {
+    const hero = document.getElementById('hero');
+    const stage = document.getElementById('hero-stage');
+    if (!hero || !stage) {
+      log.error('عناصر صفحة الهبوط غير موجودة (#hero / #hero-stage).');
+      return;
+    }
+    initCounters();
+    initShuffleButton();
+    initTilt(hero, stage);
+    initOffscreenPause(hero);
+  }
+
+  /* ---------- التشغيل / التصدير للاختبارات ---------- */
+  const landingUtils = { easeOutCubic, pickRandomIndex, computeTilt };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports.landing = landingUtils;  // Node: يُضاف إلى تصدير الكتلة الرئيسية أعلاه
+  } else {
+    try {
+      init();
+    } catch (setupError) {
+      log.error('فشل تجهيز صفحة الهبوط:', setupError);
+    }
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

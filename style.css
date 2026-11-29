@@ -578,3 +578,276 @@ body.is-lightbox-open { overflow: hidden; }
   .extract-swatches { grid-template-columns: 1fr; }
   .extract-controls .btn, .extract-count { flex: 1 1 100%; }
 }
+
+/* =========================================================
+   صفحة الهبوط الجديدة (Landing)
+   ========================================================= */
+/* =========================================================
+   Color palettes — أنماط صفحة الهبوط (Landing) فقط
+   مدموج في style.css (آخر الملف) ويعتمد على نفس المتغيّرات:
+   --c-dominant · --c-secondary · --c-accent (+ نظائرها on-*)
+   الأداء: كل الحركات transform/opacity فقط، بلا blur ولا filter ثقيل،
+   وتتوقف عندما يخرج القسم من الشاشة أو يفضّل المستخدم تقليل الحركة.
+   ========================================================= */
+
+/* ---------- 0) ثوابت محلية ---------- */
+.hero {
+  --hero-tint: color-mix(in srgb, var(--c-dominant) 14%, var(--bg)); /* نسبة منخفضة حتى يبقى النص مقروءاً مع الأنظمة الداكنة */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --stage-gap: 8px;
+}
+
+/* ---------- 1) الحاوية والخلفية ---------- */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: min(88vh, 820px);
+  padding-block: clamp(40px, 8vw, 96px);
+  background-color: var(--hero-tint);
+  transition: background-color var(--t-surface);
+}
+.hero > .container { width: 100%; }
+
+.hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* شبكة نقاط ثابتة توحي بلوحة التصميم */
+.hero-bg::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(17, 24, 39, 0.16) 1px, transparent 1.5px);
+  background-size: 26px 26px;
+  opacity: 0.45;
+}
+
+/* أشكال لونية بتدرّج شعاعي (بدل blur المكلف) */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  animation: orb-drift 14s ease-in-out infinite alternate;
+  transition: background-color var(--t-surface);
+}
+.orb--secondary {
+  width: clamp(240px, 38vw, 520px); aspect-ratio: 1;
+  inset-block-start: -12%; inset-inline-start: -8%;
+  background: var(--c-secondary); opacity: 0.28;
+}
+.orb--accent {
+  width: clamp(120px, 16vw, 220px); aspect-ratio: 1;
+  inset-block-end: 8%; inset-inline-end: 38%;
+  background: var(--c-accent); opacity: 0.22;
+  animation-duration: 10s; animation-delay: -4s;
+}
+.orb--dominant {
+  width: clamp(200px, 30vw, 400px); aspect-ratio: 1;
+  inset-block-end: -16%; inset-inline-start: 22%;
+  background: var(--c-dominant); opacity: 0.8;
+  box-shadow: inset 0 0 0 1px var(--line);
+  animation-duration: 18s; animation-delay: -8s;
+}
+
+@keyframes orb-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(3%, 6%, 0) scale(1.06); }
+}
+
+/* ---------- 2) النص ---------- */
+.hero-grid { grid-template-columns: 6fr 5fr; gap: clamp(32px, 5vw, 64px); }
+
+.hero-title {
+  font-size: clamp(36px, 6.4vw, 68px);
+  line-height: 1.22;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+/* كلمة مميّزة بخط سفلي بلون النظام اللافت */
+.hl {
+  background: linear-gradient(var(--c-accent), var(--c-accent)) no-repeat 100% 94% / 100% 0.14em;
+  padding-inline: 0.06em;
+  animation: underline-in 700ms var(--ease-out) 500ms both;
+}
+@keyframes underline-in {
+  from { background-size: 0 0.14em; }
+  to   { background-size: 100% 0.14em; }
+}
+
+.hero .lead { font-size: clamp(16px, 2vw, 18px); }
+
+/* دخول متتابع لعناصر النص */
+.js .hero-copy > * {
+  animation: rise 640ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 3) شريط النسب 60/30/10 ---------- */
+.ratio-ribbon {
+  display: grid;
+  grid-template-columns: 60fr 30fr minmax(56px, 10fr);
+  gap: var(--stage-gap);
+  width: 100%;
+  max-width: 540px;
+}
+.ribbon-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.ribbon-bar {
+  position: relative;
+  display: grid; place-items: center;
+  height: clamp(56px, 9vw, 76px);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+}
+/* الخلفية الملوّنة في عنصر مستقل لتتحرك بـ transform دون تشويه النص */
+.ribbon-bar::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 0;
+  background: var(--bar-bg);
+  transform-origin: right center; /* الصفحة RTL: النمو من اليمين */
+  animation: grow-x 800ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+  transition: background-color var(--t-surface);
+}
+.ribbon-bar b {
+  position: relative; z-index: 1;
+  direction: ltr; unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+  color: var(--bar-ink);
+  transition: color var(--t-surface);
+}
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.ribbon-item--dominant { --bar-bg: var(--c-dominant); --bar-ink: var(--c-on-dominant); }
+.ribbon-item--dominant .ribbon-bar { font-size: clamp(26px, 4.8vw, 42px); box-shadow: inset 0 0 0 1px var(--line); }
+.ribbon-item--secondary { --bar-bg: var(--c-secondary); --bar-ink: var(--c-on-secondary); }
+.ribbon-item--secondary .ribbon-bar { font-size: clamp(22px, 3.8vw, 32px); }
+.ribbon-item--accent { --bar-bg: var(--c-accent); --bar-ink: var(--c-on-accent); }
+.ribbon-item--accent .ribbon-bar { font-size: clamp(14px, 2.4vw, 20px); }
+
+.ribbon-caption { font-size: 12px; font-weight: 600; color: var(--ink-soft); text-align: center; }
+
+/* ---------- 4) المنصّة (معادلة التوازن) ---------- */
+.hero-stage {
+  position: relative;
+  padding: 18px;
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 220ms ease-out;
+}
+.hero-stage.has-tilt { will-change: transform; }
+
+.hero .rule-card {
+  position: relative; z-index: 1;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: var(--shadow-lift);
+}
+
+/* كتل النسب بشكل متدرّج متداخل (أكبر فأصغر) */
+.hero .rule-stack {
+  grid-template-rows: 60fr 30fr minmax(44px, 10fr);
+  gap: var(--stage-gap);
+  height: clamp(260px, 38vw, 380px);
+  border-radius: 0;
+  overflow: visible;
+}
+.hero .rule-block {
+  border-radius: var(--radius-lg);
+  animation: block-in 560ms var(--ease-out) both; /* يُعاد عند كل تبديل نظام لأن الكتل تُنشأ من جديد */
+}
+.hero .rule-block--secondary { margin-inline: 20px; animation-delay: 90ms; }
+.hero .rule-block--accent { margin-inline: 52px; border-radius: 999px; animation-delay: 180ms; }
+@keyframes block-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* شارات عائمة */
+.float-chip {
+  position: absolute; z-index: 2;
+  display: inline-grid; place-items: center;
+  min-width: 52px; height: 52px; padding-inline: 12px;
+  border: 3px solid #fff; border-radius: 999px;
+  font-family: var(--font-mono); font-weight: 600; font-size: 14px; direction: ltr;
+  box-shadow: var(--shadow-lift);
+  animation: chip-bob 5s ease-in-out infinite alternate;
+  transition: background-color var(--t-surface), color var(--t-surface);
+}
+.float-chip--dominant { inset-block-start: -6px; inset-inline-end: -4px; background: var(--c-dominant); color: var(--c-on-dominant); box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--line); }
+.float-chip--secondary { inset-block-end: 22%; inset-inline-start: -10px; background: var(--c-secondary); color: var(--c-on-secondary); animation-delay: -1.6s; }
+.float-chip--accent { inset-block-end: -8px; inset-inline-end: 18%; background: var(--c-accent); color: var(--c-on-accent); animation-delay: -3.2s; }
+@keyframes chip-bob {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -10px, 0); }
+}
+
+/* ---------- 5) مؤشر التمرير ---------- */
+.scroll-cue {
+  position: absolute; inset-inline: 0; bottom: 18px; margin-inline: auto;
+  width: 26px; height: 42px;
+  border: 2px solid var(--ink-soft); border-radius: 999px;
+  opacity: 0.6;
+}
+.scroll-cue span {
+  position: absolute; top: 8px; inset-inline-start: 50%;
+  width: 4px; height: 8px; margin-inline-start: -2px; border-radius: 2px;
+  background: var(--c-accent-text);
+  animation: cue-drop 1.6s ease-in-out infinite;
+}
+@keyframes cue-drop {
+  0%   { opacity: 0; transform: translateY(0); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(14px); }
+}
+
+/* ---------- 6) الأداء: إيقاف الحركة خارج الشاشة ---------- */
+.hero.is-offscreen :is(.orb, .float-chip, .scroll-cue span) { animation-play-state: paused; }
+
+/* ---------- 7) التجاوب ---------- */
+@media (max-width: 1024px) {
+  .hero { min-height: 0; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-stage { max-width: 520px; width: 100%; margin-inline: auto; }
+}
+
+@media (max-width: 600px) {
+  .hero { padding-block: 32px 56px; }
+  .hero-stage { padding: 12px; }
+  .hero .rule-block--secondary { margin-inline: 12px; }
+  .hero .rule-block--accent { margin-inline: 32px; }
+  .float-chip { min-width: 44px; height: 44px; font-size: 12px; }
+  .float-chip--secondary { inset-inline-start: -4px; }
+  .orb--dominant { display: none; }   /* أقل عدد عناصر متحركة على الجوال */
+  .scroll-cue { display: none; }
+  .hero-actions .btn { flex: 1 1 100%; }
+}
+
+/* الأجهزة الضعيفة أو من فضّل تقليل الحركة: لا حركة مستمرة إطلاقاً */
+@media (prefers-reduced-motion: reduce) {
+  .orb, .float-chip, .scroll-cue span, .hl { animation: none !important; }
+  .hero-stage { transform: none !important; }
+}
+
+/* ---------- 19) علامة القسم (بدل الـ pill): بطاقة عيّنة لون ---------- */
+.hero-tag { display: inline-flex; align-items: stretch; gap: 12px; margin: 0; }
+.tag-chip {
+  display: flex; flex-direction: column; gap: 2px;
+  width: 10px; flex-shrink: 0; border-radius: 3px; overflow: hidden;
+}
+.tag-chip i { display: block; transition: background-color var(--t-surface); }
+.tag-chip i:nth-child(1) { flex: 6; background: var(--c-dominant); box-shadow: inset 0 0 0 1px var(--line); }
+.tag-chip i:nth-child(2) { flex: 3; background: var(--c-secondary); }
+.tag-chip i:nth-child(3) { flex: 1; background: var(--c-accent); }
+.tag-text { display: flex; flex-direction: column; justify-content: center; line-height: 1.4; }
+.tag-text strong { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--ink); }
+.tag-text small {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft);
+}
