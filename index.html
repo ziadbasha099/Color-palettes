@@ -36,6 +36,7 @@
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <!-- جديد: أيقونة الخلط العشوائي لزر الهبوط -->
     <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -69,7 +70,7 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand" href="#hero" aria-label="Color palettes — الرئيسية">
-        <span class="brand-dot" aria-hidden="true"></span>
+        <img class="brand-icon" src="images/CP%20icon.png" alt="" width="28" height="28">
         <span class="brand-name" dir="ltr">Color palettes</span>
       </a>
 
@@ -80,6 +81,7 @@
         <a href="#extract">استخراج الألوان</a>
         <a href="library.html">مكتبة الألوان</a>
         <a href="#client">عن المصمم</a>
+        <a href="#faq">الأسئلة الشائعة</a>
       </nav>
 
       <a class="btn btn-accent header-cta" href="#showcase">استكشف الألوان</a>
@@ -281,6 +283,13 @@
         <div class="all-palettes">
           <h3 id="palette-grid-title">جميع الأنظمة اللونية</h3>
           <div class="palette-grid" id="palette-grid"></div>
+          <!-- زر عرض المزيد: يتحكم به script.js (ستة أنظمة في كل مرة) -->
+          <div class="more-wrap">
+            <button class="btn btn-ghost btn-lg" type="button" id="palette-more-btn" aria-controls="palette-grid" hidden>
+              <span id="palette-more-label">عرض المزيد</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -378,6 +387,47 @@
         </article>
       </div>
     </section>
+
+    <!-- ============ الأسئلة الشائعة ============ -->
+    <section class="section section-tint" id="faq" aria-labelledby="faq-title">
+      <div class="container container-narrow">
+        <header class="section-head">
+          <h2 id="faq-title">الأسئلة الشائعة</h2>
+          <p>إجابات سريعة عن أكثر ما يُسأل عنه حول الموقع.</p>
+        </header>
+
+        <div class="faq-list">
+          <details class="faq-item card">
+            <summary>
+              <span>ما هو <span dir="ltr">Color Palettes</span>؟</span>
+              <svg class="icon faq-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <p>موقع عربي تفاعلي يعرض أنظمة ألوان متناغمة مبنية على قاعدة 60/30/10 (أساسي، ثانوي، لافت)، مع نماذج منتجات واقعية لكل نظام وأكواد ألوان جاهزة للنسخ بنقرة واحدة.</p>
+          </details>
+          <details class="faq-item card">
+            <summary>
+              <span>ما هي مميزات الموقع؟</span>
+              <svg class="icon faq-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <p>أنظمة لونية جاهزة مع صور مطابقة، ونسخ الأكواد بصيغ <span dir="ltr">HEX / RGB / HSL</span>، وتصدير النظام للمشاريع، وفاحص تباين وفق معايير <span dir="ltr">WCAG</span>، ومحاكاة عمى الألوان، واستخراج الألوان من أي صورة، ومكتبة ألوان مع عجلة ألوان، وتصميم متجاوب يعمل على الجوال والحاسوب.</p>
+          </details>
+          <details class="faq-item card">
+            <summary>
+              <span>هل الموقع مجاني أم مدفوع؟</span>
+              <svg class="icon faq-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <p>الموقع مجاني بالكامل، ويمكنك استخدام جميع أدواته دون تسجيل أو اشتراك.</p>
+          </details>
+          <details class="faq-item card">
+            <summary>
+              <span>كيف يتم استخراج الألوان من الصورة محليًا؟</span>
+              <svg class="icon faq-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </summary>
+            <p>تُقرأ الصورة داخل متصفحك فقط: تُرسم بنسخة مصغّرة على عنصر canvas ثم تُحلَّل بكسلاتها لاستخراج الألوان الأبرز ونسبها. لا تُرفع الصورة إلى أي خادم، وتبقى على جهازك طوال العملية.</p>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ============ 4) التذييل ============ -->
@@ -385,7 +435,7 @@
     <div class="container footer-inner">
       <div class="footer-about">
         <a class="brand" href="#hero">
-          <span class="brand-dot" aria-hidden="true"></span>
+          <img class="brand-icon" src="images/CP%20icon.png" alt="" width="28" height="28">
           <span class="brand-name" dir="ltr">Color palettes</span>
         </a>
         <p>مرجع عربي تفاعلي لاستعراض وتطبيق أنظمة الألوان المتناغمة بنسبة 60% / 30% / 10% لصالح <span dir="ltr">ZiadBasha</span>.</p>
@@ -398,6 +448,7 @@
         <a href="#extract">استخراج الألوان</a>
         <a href="library.html">مكتبة الألوان</a>
         <a href="#client">عن العميل</a>
+        <a href="#faq">الأسئلة الشائعة</a>
         <a href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer"><span dir="ltr">ZiadBasha</span></a>
       </nav>
     </div>

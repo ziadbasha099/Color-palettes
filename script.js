@@ -39,6 +39,8 @@
   const PLACEHOLDER_LABEL = 'الصورة قريباً';
   const IMAGE_ERROR_LABEL = 'تعذّر تحميل الصورة';
   const LOG_PREFIX = '[Color palettes]';
+  const GRID_INITIAL_VISIBLE = 6;         // عدد بطاقات الأنظمة الظاهرة أولاً
+  const GRID_LOAD_MORE_STEP = 6;          // عدد البطاقات المضافة عند كل «عرض المزيد»
 
   /* ثوابت الميزات الجديدة: فاحص التباين، صيغ اللون، عمى الألوان */
   const FORMAT_STORAGE_KEY = 'color-palettes:format';   // مفتاح مستقل عن النظام النشط
@@ -989,6 +991,8 @@
       panel: document.getElementById('showcase-panel'),
       grid: document.getElementById('palette-grid'),
       gridTitle: document.getElementById('palette-grid-title'),
+      moreButton: document.getElementById('palette-more-btn'),
+      moreLabel: document.getElementById('palette-more-label'),
       swatches: document.getElementById('swatches'),
       ratioBar: document.getElementById('ratio-bar'),
       ruleStack: document.getElementById('rule-stack'),
@@ -1028,6 +1032,7 @@
 
     const lazyLoader = createLazyImageLoader();
     const state = {
+      gridVisibleCount: GRID_INITIAL_VISIBLE,
       /** @type {Palette[]} */ palettes: [],
       activeIndex: 0,
       /** @type {'hex'|'rgb'|'hsl'} */ colorFormat: DEFAULT_COLOR_FORMAT,
@@ -1314,6 +1319,28 @@
         });
         dom.grid.appendChild(card);
       });
+      dom.moreButton?.addEventListener('click', showMoreCards);
+      applyGridVisibility();
+    }
+
+    /** يُظهر أول N بطاقة (مع ضمان ظهور النشطة) ويحدّث نص الزر وحالته. */
+    function applyGridVisibility() {
+      const cards = Array.from(dom.grid.children);
+      const requiredCount = state.activeIndex >= 0 ? state.activeIndex + 1 : 0;
+      state.gridVisibleCount = Math.min(cards.length, Math.max(state.gridVisibleCount, requiredCount));
+      cards.forEach((card, index) => { card.hidden = index >= state.gridVisibleCount; });
+      if (!dom.moreButton || !dom.moreLabel) return;
+      const remaining = cards.length - state.gridVisibleCount;
+      dom.moreButton.hidden = remaining <= 0;
+      dom.moreLabel.textContent = `عرض المزيد (${Math.max(remaining, 0)})`;
+    }
+
+    /** يُظهر الدفعة التالية من البطاقات وينقل التركيز لأول بطاقة جديدة. */
+    function showMoreCards() {
+      const previousCount = state.gridVisibleCount;
+      state.gridVisibleCount += GRID_LOAD_MORE_STEP;
+      applyGridVisibility();
+      dom.grid.children[previousCount]?.focus();
     }
 
     /** يحدّث بطاقة النظام النشط في الشبكة دون إعادة بنائها. */
@@ -1328,6 +1355,7 @@
           );
         }
       });
+      applyGridVisibility();
     }
 
     /**
