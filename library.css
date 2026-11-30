@@ -1,0 +1,158 @@
+/* =========================================================
+   Color palettes — أنماط صفحة «مكتبة الألوان» فقط
+   تعتمد على متغيّرات style.css (--c-accent, --surface, --line …)
+   ========================================================= */
+
+.lib-title { font-size: clamp(30px, 4.6vw, 46px); font-weight: 800; }
+
+/* ---------- عناصر التحكم المقسّمة (Segmented) ---------- */
+.control { display: flex; flex-direction: column; gap: 6px; }
+.control-label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+
+.seg {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--surface-low); border: 1px solid var(--line); border-radius: var(--radius-md);
+}
+.seg-btn {
+  padding: 7px 14px; border: 0; border-radius: calc(var(--radius-md) - 3px);
+  background: transparent; color: var(--ink-soft); font-size: 14px; font-weight: 600; line-height: 1.4;
+  transition: background-color var(--t-surface), color var(--t-surface);
+}
+.seg-btn:hover { color: var(--ink); }
+.seg-btn[aria-checked="true"] { background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--shadow-soft); }
+.seg-btn.is-latin { font-family: var(--font-mono); font-size: 13px; }
+
+/* ---------- البحث ---------- */
+.search-card { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-5); }
+.search-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+
+.search-field { position: relative; flex: 1 1 320px; display: block; }
+.search-icon { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+.search-input {
+  width: 100%; height: 48px; padding-inline: 44px; border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 15px;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+.search-input::placeholder { color: #6B7280; }
+.search-input:focus-visible { outline: 3px solid var(--c-accent-text); outline-offset: 2px; border-color: var(--c-accent); }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-clear {
+  position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%);
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: var(--surface-low); color: var(--ink);
+}
+.search-clear:hover { background: var(--line); }
+.search-hint { font-size: 13px; color: var(--ink-soft); min-height: 1.5em; }
+
+/* ---------- شريط أدوات القائمة ---------- */
+.grid-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.grid-title { font-size: 22px; }
+
+/* ---------- مربعات الألوان ---------- */
+.color-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); }
+
+.color-card {
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+  min-height: 168px; padding: 16px; text-align: start;
+  border: 1px solid rgba(17, 24, 39, 0.12); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+  animation: card-in 360ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.color-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+.color-card-name { font-family: var(--font-display); font-weight: 700; font-size: 18px; line-height: 1.4; }
+.color-card-code { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-family: var(--font-mono); font-weight: 600; font-size: 14px; direction: ltr; }
+.color-card-code .icon { width: 16px; height: 16px; opacity: 0.85; }
+.color-card[data-format="rgb"] .color-card-code,
+.color-card[data-format="hsl"] .color-card-code { font-size: 12.5px; }
+.color-card-note { font-size: 12px; font-weight: 600; opacity: 0.85; }
+.color-grid.is-static .color-card { animation: none; }
+@keyframes card-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.empty-state { padding: var(--space-5) var(--space-3); text-align: center; color: var(--ink-soft); background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius-lg); }
+.more-wrap { display: flex; justify-content: center; margin-top: var(--space-4); }
+
+/* ---------- عجلة الألوان ---------- */
+.wheel-card { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); padding: var(--space-5); align-items: stretch; }
+.wheel-tools { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); min-width: 0; }
+
+/* الغلاف يستقبل المؤشر؛ الحلقة وحدها مقنّعة حتى لا يختفي المؤشر والنواة */
+.wheel { position: relative; width: min(100%, 300px); aspect-ratio: 1; flex-shrink: 0; touch-action: none; cursor: crosshair; user-select: none; }
+.wheel-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  /* الخلفية (conic-gradient) تُحدَّد من library.js حسب التشبّع والسطوع */
+  -webkit-mask: radial-gradient(circle closest-side, transparent 0 58%, #000 59%);
+          mask: radial-gradient(circle closest-side, transparent 0 58%, #000 59%);
+}
+.wheel-marker {
+  position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+  border: 4px solid #fff; box-shadow: 0 0 0 1.5px rgba(17, 24, 39, 0.5), var(--shadow-soft);
+  background: var(--marker-bg, #E4002B); pointer-events: none;
+}
+.wheel-core {
+  position: absolute; inset: 22%; border-radius: 50%; pointer-events: none;
+  background: var(--result-bg, #E4002B); border: 1px solid rgba(17, 24, 39, 0.12); box-shadow: var(--shadow-soft);
+}
+
+.sliders { width: 100%; display: flex; flex-direction: column; gap: var(--space-3); }
+.slider { display: flex; flex-direction: column; gap: 6px; }
+.slider-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+.slider-head output { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+
+.slider input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 14px; margin: 0;
+  border-radius: 999px; border: 1px solid rgba(17, 24, 39, 0.15); background: var(--track, #ccc); cursor: pointer;
+}
+.slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--thumb, #fff); border: 4px solid #fff; box-shadow: 0 0 0 1.5px rgba(17, 24, 39, 0.45), var(--shadow-soft);
+}
+.slider input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--thumb, #fff); border: 4px solid #fff; box-shadow: 0 0 0 1.5px rgba(17, 24, 39, 0.45);
+}
+.slider input[type="range"]:focus-visible { outline: 3px solid var(--c-accent-text); outline-offset: 4px; }
+
+/* المربع الكبير */
+.result {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-3);
+  min-height: 360px; padding: var(--space-4); border-radius: var(--radius-xl);
+  border: 1px solid rgba(17, 24, 39, 0.12); box-shadow: var(--shadow-lift);
+  background: var(--result-bg, #E4002B); color: var(--result-ink, #fff);
+  transition: background-color 120ms linear, color 120ms linear;
+}
+.result-label { position: absolute; top: var(--space-4); inset-inline-start: var(--space-4); font-size: 13px; font-weight: 700; opacity: 0.9; }
+.result-codes { display: flex; flex-direction: column; gap: var(--space-2); }
+.result-code {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: 10px 14px; border: 1px solid currentColor; border-radius: var(--radius-md);
+  background: transparent; color: inherit; font-family: var(--font-mono); font-weight: 600; font-size: 15px; direction: ltr;
+  transition: background-color var(--t-fast);
+}
+.result-code:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.result-code:focus-visible { outline-color: currentColor; }
+.result-code .code-kind { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.8; }
+.result-code .code-main { display: inline-flex; align-items: center; gap: 8px; }
+.result-code .icon { width: 16px; height: 16px; }
+
+/* ---------- التجاوب ---------- */
+@media (max-width: 1024px) {
+  .color-grid { grid-template-columns: repeat(2, 1fr); }
+  .wheel-card { grid-template-columns: 1fr; padding: var(--space-4); }
+  .result { min-height: 280px; }
+}
+@media (max-width: 600px) {
+  .search-card { padding: var(--space-3); }
+  .search-row > .control, .grid-toolbar > .control { width: 100%; }
+  .seg { width: 100%; }
+  .seg-btn { flex: 1 1 0; padding-inline: 6px; }
+  .color-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .color-card { min-height: 140px; padding: 12px; }
+  .color-card-name { font-size: 16px; }
+  .color-card[data-format="rgb"] .color-card-code,
+  .color-card[data-format="hsl"] .color-card-code { font-size: 11px; }
+  .more-wrap .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .color-card { animation: none; }
+}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مكتبة الألوان — Color palettes</title>
+  <meta name="description" content="مكتبة ألوان تفاعلية: ابحث بالاسم أو بكود HEX / RGB / HSL، وتصفّح ثلاثين لوناً، وابنِ لونك بعجلة الألوان.">
+  <meta name="theme-color" content="#F7F8FA">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/jpg" href="images/client.jpg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="library.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+  <!-- أيقونات SVG -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M17 7 7 17M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <!-- ============ الترويسة ============ -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="index.html#hero" aria-label="Color palettes — الرئيسية">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name" dir="ltr">Color palettes</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="التنقل الرئيسي">
+        <a href="index.html#hero">الرئيسية</a>
+        <a href="index.html#rule">قاعدة 60/30/10</a>
+        <a href="index.html#showcase">الأنظمة اللونية</a>
+        <a href="index.html#extract">استخراج الألوان</a>
+        <a href="library.html" class="is-active" aria-current="page">مكتبة الألوان</a>
+        <a href="index.html#client">عن المصمم</a>
+      </nav>
+
+      <a class="btn btn-accent header-cta" href="index.html#showcase">استكشف الألوان</a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+    <div class="ratio-strip" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ 1) البحث + قائمة الألوان ============ -->
+    <section class="section" id="library">
+      <div class="container">
+        <header class="section-head">
+          <span class="eyebrow">Color Library</span>
+          <h1 class="lib-title">مكتبة الألوان</h1>
+          <p>ابحث عن لون باسمه أو بكوده، وتصفّح ثلاثين لوناً جاهزاً، ثم انسخ الكود بصيغتك المفضّلة بنقرة.</p>
+        </header>
+
+        <!-- البحث -->
+        <form class="card search-card" id="search-form" role="search" novalidate>
+          <div class="search-row">
+            <label class="search-field" for="search-input">
+              <span class="visually-hidden">ابحث عن لون</span>
+              <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="search-input" class="search-input" type="search" autocomplete="off" spellcheck="false"
+                     placeholder="ابحث باسم اللون أو كوده: أحمر، #E4002B، rgb(228, 0, 43)…"
+                     aria-describedby="search-hint">
+              <button class="search-clear" id="search-clear" type="button" aria-label="مسح البحث" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+              </button>
+            </label>
+
+            <div class="control">
+              <span class="control-label" id="input-type-label">نوع الكود المُدخل</span>
+              <div class="seg" id="input-type" role="radiogroup" aria-labelledby="input-type-label"></div>
+            </div>
+          </div>
+          <p class="search-hint" id="search-hint" role="status" aria-live="polite">اكتب اسماً أو كوداً. «تلقائي» يتعرّف على الصيغة بنفسه.</p>
+        </form>
+
+        <!-- أدوات القائمة -->
+        <div class="grid-toolbar">
+          <h2 class="grid-title" id="grid-title">الألوان</h2>
+          <div class="control">
+            <span class="control-label" id="display-format-label">عرض الكود بصيغة</span>
+            <div class="seg" id="display-format" role="radiogroup" aria-labelledby="display-format-label"></div>
+          </div>
+        </div>
+
+        <!-- المربعات -->
+        <div class="color-grid" id="color-grid" aria-labelledby="grid-title"></div>
+        <p class="empty-state" id="empty-state" hidden>لا توجد ألوان مطابقة. جرّب اسماً آخر أو صيغة كود مختلفة.</p>
+
+        <div class="more-wrap">
+          <button class="btn btn-ghost btn-lg" type="button" id="more-btn" hidden>
+            <span id="more-label">المزيد</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
+        <p class="load-error" id="load-error" role="alert" hidden>
+          تعذّر تحميل مكتبة الألوان. شغّل الموقع عبر خادم محلي (وليس بفتح الملف مباشرة) وتأكد من وجود الملف <span dir="ltr">colors library.json</span> بجانب الصفحة.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ 2) عجلة الألوان ============ -->
+    <section class="section section-tint" id="wheel-section">
+      <div class="container">
+        <header class="section-head">
+          <h2>عجلة الألوان</h2>
+          <p>حرّك الصبغة على العجلة أو الشريط، وعدّل التشبّع والسطوع لترى اللون الناتج وأكواده فوراً.</p>
+        </header>
+
+        <article class="card wheel-card">
+          <div class="wheel-tools">
+            <div class="wheel" id="wheel" dir="ltr" aria-hidden="true">
+              <span class="wheel-ring" id="wheel-ring"></span>
+              <span class="wheel-marker" id="wheel-marker"></span>
+              <span class="wheel-core" id="wheel-core"></span>
+            </div>
+
+            <div class="sliders" dir="ltr">
+              <label class="slider" for="hue-range">
+                <span class="slider-head"><span class="slider-name">الصبغة · Hue</span><output id="hue-out" for="hue-range">0°</output></span>
+                <input type="range" id="hue-range" min="0" max="360" step="1" value="349">
+              </label>
+              <label class="slider" for="sat-range">
+                <span class="slider-head"><span class="slider-name">التشبّع · Saturation</span><output id="sat-out" for="sat-range">100%</output></span>
+                <input type="range" id="sat-range" min="0" max="100" step="1" value="100">
+              </label>
+              <label class="slider" for="light-range">
+                <span class="slider-head"><span class="slider-name">السطوع · Lightness</span><output id="light-out" for="light-range">45%</output></span>
+                <input type="range" id="light-range" min="0" max="100" step="1" value="45">
+              </label>
+            </div>
+          </div>
+
+          <div class="result" id="result" role="group" aria-label="اللون الناتج">
+            <span class="result-label">اللون الناتج</span>
+            <div class="result-codes" id="result-codes"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 3) التذييل ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-about">
+        <a class="brand" href="index.html#hero">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name" dir="ltr">Color palettes</span>
+        </a>
+        <p>مرجع عربي تفاعلي لاستعراض وتطبيق أنظمة الألوان المتناغمة بنسبة 60% / 30% / 10% لصالح <span dir="ltr">ZiadBasha</span>.</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="روابط التذييل">
+        <a href="index.html#hero">الرئيسية</a>
+        <a href="index.html#rule">قاعدة 60/30/10</a>
+        <a href="index.html#showcase">الأنظمة اللونية</a>
+        <a href="index.html#extract">استخراج الألوان</a>
+        <a href="library.html">مكتبة الألوان</a>
+        <a href="index.html#client">عن العميل</a>
+        <a href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer"><span dir="ltr">ZiadBasha</span></a>
+      </nav>
+    </div>
+
+    <div class="bottom-footer">
+      <div class="container bottom-inner">
+        <p>© 2026 <span dir="ltr">Color palettes</span>. جميع الحقوق محفوظة.</p>
+        <a class="dev-link" href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer">
+          تم تطوير الموقع من <span dir="ltr">ZiadBasha</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- إشعار النسخ -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+    <span id="toast-text"></span>
+  </div>
+
+  <script src="library.js"></script>
+</body>
+</html>
