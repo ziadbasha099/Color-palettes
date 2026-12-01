@@ -168,6 +168,19 @@
         { "role": "ثانوي", "percentage": 30, "name": "أبيض", "hex": "#F2EFEA" },
         { "role": "لافت", "percentage": 10, "name": "وردي صارخ", "hex": "#FF2E8A" }
       ]
-    }    
+    },
+    
+    {
+      "title": "وردي قديم وصدفي مع لمسة أزرق سماوي",
+      "short_name": "وردي قديم • صدفي • أزرق سماوي",
+      "product_example": "عطر نسائي (HEAR EVERY DETAIL)",
+      "description": "إعلان لعطر نسائي مع تصميم هادئ وجذاب.",
+      "image": "screen_15 Pink.jpg",
+      "colors": [
+        { "role": "أساسي", "percentage": 60, "name": "وردي قديم", "hex": "#E19AA6" },
+        { "role": "ثانوي", "percentage": 30, "name": "صدفي", "hex": "#FAF0EA" },
+        { "role": "لافت", "percentage": 10, "name": "أزرق سماوي", "hex": "#82B0CE" }
+      ]
+    } 
   ]
 }
