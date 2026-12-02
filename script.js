@@ -35,9 +35,11 @@
   const STORAGE_KEY = 'color-palettes:active';
   const PALETTES_URL = 'color palettes.json';
   const IMAGES_DIR = 'images/';
+  /* النصوص العربية الأساسية؛ تُستبدل بترجمتها من languages.json عبر translate() */
   const PREVIEW_LABEL = 'معاينة';
   const PLACEHOLDER_LABEL = 'الصورة قريباً';
   const IMAGE_ERROR_LABEL = 'تعذّر تحميل الصورة';
+  const PLACEHOLDER_PARAM_PATTERN = /\{(\w+)\}/g;
   const LOG_PREFIX = '[Color palettes]';
   const GRID_INITIAL_VISIBLE = 6;         // عدد بطاقات الأنظمة الظاهرة أولاً
   const GRID_LOAD_MORE_STEP = 6;          // عدد البطاقات المضافة عند كل «عرض المزيد»
@@ -69,7 +71,7 @@
 
   /** أوضاع محاكاة عمى الألوان؛ المفتاح يطابق data-cvd في CSS ومعرّف الفلتر cvd-* في index.html. */
   const CVD_MODES = Object.freeze([
-    { key: CVD_NONE, label: 'بدون' },
+    { key: CVD_NONE, label: 'بدون', i18nKey: 'menu.cvd_none' },
     { key: 'protanopia', label: 'Protanopia' },
     { key: 'deuteranopia', label: 'Deuteranopia' },
     { key: 'tritanopia', label: 'Tritanopia' },
@@ -80,8 +82,8 @@
 
   /** الخلفيات/النصوص المرجعية التي يُقاس التباين معها في كل بطاقة لون. */
   const CONTRAST_REFERENCES = Object.freeze([
-    { label: 'مع الأبيض', hex: WHITE },
-    { label: 'مع الحبر', hex: INK },
+    { key: 'white', label: 'مع الأبيض', hex: WHITE },
+    { key: 'ink', label: 'مع الحبر', hex: INK },
   ]);
 
   /** الأدوار الثلاثة بترتيب النسب (تُستخدم كقيم افتراضية إن غابت من JSON) */
@@ -106,6 +108,88 @@
     warn: (...args) => console.warn(LOG_PREFIX, ...args),
     error: (...args) => console.error(LOG_PREFIX, ...args),
   });
+
+  /* ---------- الترجمة ---------- */
+
+  /**
+   * يترجم مفتاحاً عبر i18n.js. إن لم يُحمَّل النظام أو غاب المفتاح يُستعمل النص العربي الاحتياطي،
+   * فلا تنكسر الصفحة أبداً.
+   * @param {string} key مفتاح في languages.json
+   * @param {string} fallback النص العربي (يقبل {name} للمتغيّرات)
+   * @param {Record<string, string|number>} [params]
+   * @returns {string}
+   * @example translate('toast.copied', 'تم نسخ الكود:'); // 'Code copied:' بالإنجليزية
+   */
+  function translate(key, fallback, params = {}) {
+    if (global.I18n) return global.I18n.t(key, fallback, params);
+    return fallback.replace(PLACEHOLDER_PARAM_PATTERN, (match, name) => (name in params ? String(params[name]) : match));
+  }
+
+  /**
+   * خطأ يحمل رمزاً ثابتاً ليُترجم رسالته المستخدم لاحقاً (extract.error.<CODE>).
+   * @param {string} code
+   * @param {string} message الرسالة العربية الافتراضية
+   * @param {Record<string, string|number>} [params]
+   * @returns {Error & { code: string, params: Record<string, string|number> }}
+   */
+  function createCodedError(code, message, params = {}) {
+    return Object.assign(new Error(message), { code, params });
+  }
+
+  /**
+   * نص رسالة خطأ بلغة الصفحة الحالية (للأخطاء ذات الرمز)، أو رسالتها الأصلية.
+   * @param {Error & { code?: string, params?: Record<string, string|number> }} error
+   * @returns {string}
+   */
+  function describeError(error) {
+    return error.code ? translate('extract.error.' + error.code, error.message, error.params) : error.message;
+  }
+
+  /**
+   * تسمية مستوى WCAG بلغة الصفحة.
+   * @param {'AAA'|'AA'|'FAIL'} level
+   * @returns {string}
+   */
+  function getWcagLevelLabel(level) {
+    return level === WCAG_LEVEL.FAIL ? translate('wcag.fail', WCAG_LEVEL_LABELS.FAIL) : WCAG_LEVEL_LABELS[level];
+  }
+
+  /**
+   * تسمية وضع محاكاة عمى الألوان (أسماء الأنواع علمية وتبقى كما هي).
+   * @param {{ label: string, i18nKey?: string }} mode
+   * @returns {string}
+   */
+  function getCvdLabel(mode) {
+    return mode.i18nKey ? translate(mode.i18nKey, mode.label) : mode.label;
+  }
+
+  /**
+   * ينسخ النظام اللوني مع نصوصه المترجمة (العنوان والوصف والمنتج وأسماء الألوان وأدوارها).
+   * ما غابت ترجمته يبقى بالعربية. معرّف النظام وألوانه لا تتغير.
+   * @param {Palette} basePalette النسخة العربية الأصلية
+   * @returns {Palette}
+   */
+  function localizePalette(basePalette) {
+    const text = global.I18n ? global.I18n.getPaletteText(basePalette.id) : null;
+    const colors = basePalette.colors.map((color, index) => ({
+      ...color,
+      name: (text && text.colors && text.colors[index]) || color.name,
+      role: translate('role.' + ROLES[index].key, color.role),
+    }));
+    if (!text) return { ...basePalette, colors };
+
+    const title = text.title || basePalette.title;
+    const product = text.product_example || basePalette.product;
+    return {
+      ...basePalette,
+      title,
+      shortName: text.short_name || basePalette.shortName,
+      description: text.description || basePalette.description,
+      product,
+      imageAlt: translate('palette.image_alt', basePalette.imageAlt, { product, title }),
+      colors,
+    };
+  }
 
   /* =====================================================
    * 2) دوال الألوان النقية
@@ -272,13 +356,13 @@
   /**
    * تقرير التباين للون مع الأبيض والحبر.
    * @param {string} hex
-   * @returns {Array<{ label: string, ratio: number, level: 'AAA'|'AA'|'FAIL' }>}
+   * @returns {Array<{ key: string, label: string, ratio: number, level: 'AAA'|'AA'|'FAIL' }>}
    * @throws {Error} إذا كان كود HEX غير صالح
    */
   function buildContrastReport(hex) {
     return CONTRAST_REFERENCES.map((reference) => {
       const ratio = contrastRatio(hex, reference.hex);
-      return { label: reference.label, ratio, level: getWcagLevel(ratio) };
+      return { key: reference.key, label: reference.label, ratio, level: getWcagLevel(ratio) };
     });
   }
 
@@ -525,7 +609,7 @@
     if (!rgbaData || typeof rgbaData.length !== 'number') throw new Error('بيانات الصورة غير صالحة');
     if (!Number.isInteger(count) || count < 1) throw new Error('عدد الألوان يجب أن يكون عدداً صحيحاً موجباً');
     const pixels = collectOpaquePixels(rgbaData);
-    if (pixels.length === 0) throw new Error('الصورة شفافة بالكامل ولا تحتوي ألواناً');
+    if (pixels.length === 0) throw createCodedError('TRANSPARENT', 'الصورة شفافة بالكامل ولا تحتوي ألواناً');
 
     const makeBucket = (bucketPixels) => ({ pixels: bucketPixels, ...widestChannel(bucketPixels) });
     const buckets = [makeBucket(pixels)];
@@ -593,10 +677,14 @@
    * @throws {Error} برسالة عربية مناسبة للمستخدم
    */
   function validateImageFile(file) {
-    if (!file) throw new Error('لم يتم اختيار ملف');
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) throw new Error('نوع الملف غير مدعوم. اختر صورة JPG أو PNG أو WebP أو GIF');
-    if (file.size <= 0) throw new Error('الملف فارغ');
-    if (file.size > MAX_UPLOAD_BYTES) throw new Error(`حجم الصورة يتجاوز ${MAX_UPLOAD_MEGABYTES} ميجابايت`);
+    if (!file) throw createCodedError('NO_FILE', 'لم يتم اختيار ملف');
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+      throw createCodedError('BAD_TYPE', 'نوع الملف غير مدعوم. اختر صورة JPG أو PNG أو WebP أو GIF');
+    }
+    if (file.size <= 0) throw createCodedError('EMPTY', 'الملف فارغ');
+    if (file.size > MAX_UPLOAD_BYTES) {
+      throw createCodedError('TOO_LARGE', `حجم الصورة يتجاوز ${MAX_UPLOAD_MEGABYTES} ميجابايت`, { mb: MAX_UPLOAD_MEGABYTES });
+    }
   }
 
   /**
@@ -819,9 +907,9 @@
     report.forEach((entry) => {
       const row = createElement('span', { class: 'wcag-row' });
       row.append(
-        createElement('span', { class: 'wcag-label' }, entry.label),
+        createElement('span', { class: 'wcag-label' }, translate('contrast.' + entry.key, entry.label)),
         createElement('span', { class: 'wcag-ratio', dir: 'ltr' }, entry.ratio.toFixed(CONTRAST_DECIMALS) + ':1'),
-        createElement('span', { class: 'wcag-badge wcag-badge--' + entry.level.toLowerCase() }, WCAG_LEVEL_LABELS[entry.level]),
+        createElement('span', { class: 'wcag-badge wcag-badge--' + entry.level.toLowerCase() }, getWcagLevelLabel(entry.level)),
       );
       list.appendChild(row);
     });
@@ -884,10 +972,10 @@
   /**
    * عنصر بديل يظهر مكان الصورة الفارغة أو المعطوبة، بألوان النظام نفسه.
    * @param {Palette} palette
-   * @param {string} [label=PLACEHOLDER_LABEL]
+   * @param {string} [label] الافتراضي: «الصورة قريباً» بلغة الصفحة
    * @returns {HTMLElement}
    */
-  function createPlaceholder(palette, label = PLACEHOLDER_LABEL) {
+  function createPlaceholder(palette, label = translate('showcase.no_image', PLACEHOLDER_LABEL)) {
     const placeholder = createElement('span', { class: 'image-placeholder', role: 'img', 'aria-label': label });
     placeholder.style.background = buildProportionGradient(palette);
     placeholder.style.color = pickReadableOn(palette.colors[0].hex);
@@ -933,7 +1021,7 @@
     return new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error('تعذّر قراءة الصورة، قد تكون تالفة'));
+      image.onerror = () => reject(createCodedError('IMAGE_UNREADABLE', 'تعذّر قراءة الصورة، قد تكون تالفة'));
       image.src = url;
     });
   }
@@ -946,7 +1034,7 @@
    */
   function readImagePixels(image) {
     const { naturalWidth, naturalHeight } = image;
-    if (!naturalWidth || !naturalHeight) throw new Error('أبعاد الصورة غير صالحة');
+    if (!naturalWidth || !naturalHeight) throw createCodedError('IMAGE_DIMENSIONS', 'أبعاد الصورة غير صالحة');
     const scale = Math.min(1, SAMPLE_MAX_DIMENSION / Math.max(naturalWidth, naturalHeight));
     const width = Math.max(1, Math.round(naturalWidth * scale));
     const height = Math.max(1, Math.round(naturalHeight * scale));
@@ -955,7 +1043,7 @@
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) throw new Error('المتصفح لا يدعم معالجة الصور');
+    if (!context) throw createCodedError('NO_CANVAS', 'المتصفح لا يدعم معالجة الصور');
     context.drawImage(image, 0, 0, width, height);
     return context.getImageData(0, 0, width, height).data;
   }
@@ -967,10 +1055,10 @@
   function createLightbox() {
     const root = createElement('div', {
       class: 'lightbox', id: 'lightbox', role: 'dialog',
-      'aria-modal': 'true', 'aria-label': 'معاينة الصورة', hidden: '',
+      'aria-modal': 'true', 'aria-label': translate('showcase.preview_dialog', 'معاينة الصورة'), hidden: '',
     });
     const closeButton = createElement('button', {
-      type: 'button', class: 'lightbox-close', 'aria-label': 'إغلاق المعاينة',
+      type: 'button', class: 'lightbox-close', 'aria-label': translate('showcase.preview_close', 'إغلاق المعاينة'),
     });
     closeButton.appendChild(createIcon('i-close'));
     const image = createElement('img', { class: 'lightbox-image', alt: '' });
@@ -1033,12 +1121,15 @@
     const lazyLoader = createLazyImageLoader();
     const state = {
       gridVisibleCount: GRID_INITIAL_VISIBLE,
-      /** @type {Palette[]} */ palettes: [],
+      /** @type {Palette[]} */ basePalettes: [],     // النسخة العربية الأصلية من JSON
+      /** @type {Palette[]} */ palettes: [],         // نسخة بلغة الصفحة الحالية
+      hasLoadError: false,
+      /** @type {Error|null} */ extractError: null,
       activeIndex: 0,
       /** @type {'hex'|'rgb'|'hsl'} */ colorFormat: DEFAULT_COLOR_FORMAT,
       cvdMode: CVD_NONE,      // لا يُحفظ: يعود لـ"بدون" عند إعادة التحميل
       /** @type {Uint8ClampedArray|null} */ extractedPixels: null,
-      /** @type {Array<{ hex: string, share: number, name: string }>} */ extractedColors: [],
+      /** @type {Array<{ hex: string, share: number }>} */ extractedColors: [],
       extractCount: DEFAULT_EXTRACT_COUNT,
       previewUrl: '',
       toastTimer: 0,
@@ -1117,7 +1208,7 @@
     async function copyWithFeedback(text, successMessage, displayHex = '', flashTarget = null) {
       const copied = await writeToClipboard(text);
       if (!copied) {
-        showToast('تعذّر النسخ، انسخ الكود يدوياً', true);
+        showToast(translate('toast.copy_failed', 'تعذّر النسخ، انسخ الكود يدوياً'), true);
         return;
       }
       showToast(successMessage, false, displayHex);
@@ -1144,7 +1235,7 @@
      */
     function copyColorCode(color, flashTarget = null) {
       const code = getColorCode(color);
-      return copyWithFeedback(code, 'تم نسخ الكود:', code, flashTarget);
+      return copyWithFeedback(code, translate('toast.copied', 'تم نسخ الكود:'), code, flashTarget);
     }
 
     /* ---------- التصيير ---------- */
@@ -1168,14 +1259,15 @@
     }
 
     /**
-     * تنقّل بالأسهم بين التبويبات (مع مراعاة RTL).
+     * تنقّل بالأسهم بين التبويبات (مع مراعاة اتجاه الصفحة الحالي: RTL أو LTR).
      * @param {KeyboardEvent} event
      * @param {number} index
      */
     function handleTabKeys(event, index) {
       const total = state.palettes.length;
+      const step = document.documentElement.dir === 'rtl' ? 1 : -1;
       const moves = {
-        ArrowRight: index - 1, ArrowLeft: index + 1,
+        ArrowRight: index - step, ArrowLeft: index + step,
         Home: 0, End: total - 1,
       };
       if (!(event.key in moves)) return;
@@ -1195,9 +1287,10 @@
         const color = palette.colors[index];
         const block = createElement('button', {
           type: 'button', class: 'rule-block rule-block--' + role.key,
-          'aria-label': `نسخ ${color.name} ${getColorCode(color)}`,
+          'aria-label': translate('aria.copy', 'نسخ {name} {code}', { name: color.name, code: getColorCode(color) }),
         });
-        const label = createElement('span', { class: 'rule-block-label' }, `${role.percentage}% ${role.label}`);
+        const roleLabel = translate('role.' + role.key, role.label);
+        const label = createElement('span', { class: 'rule-block-label' }, `${role.percentage}% ${roleLabel}`);
         label.appendChild(createElement('small', {}, color.name));
         block.append(label, createElement('span', { class: 'rule-block-hex' }, getColorCode(color)));
         block.addEventListener('click', () => copyColorCode(color));
@@ -1215,7 +1308,9 @@
       palette.colors.forEach((color, index) => {
         const segment = createElement('button', {
           type: 'button', class: 'ratio-seg',
-          'aria-label': `${color.percentage}% ${color.name} — نسخ ${getColorCode(color)}`,
+          'aria-label': translate('aria.copy_ratio', '{percent}% {name} — نسخ {code}', {
+            percent: color.percentage, name: color.name, code: getColorCode(color),
+          }),
           title: getColorCode(color),
         });
         segment.style.flexBasis = color.percentage + '%';
@@ -1248,11 +1343,13 @@
     function createSwatchButton(color, roleText) {
       const report = buildContrastReport(color.hex);
       const contrastSummary = report
-        .map((entry) => `${entry.label} ${entry.ratio.toFixed(CONTRAST_DECIMALS)} ${WCAG_LEVEL_LABELS[entry.level]}`)
-        .join('، ');
+        .map((entry) => `${translate('contrast.' + entry.key, entry.label)} ${entry.ratio.toFixed(CONTRAST_DECIMALS)} ${getWcagLevelLabel(entry.level)}`)
+        .join(translate('list.sep', '، '));
       const button = createElement('button', {
         type: 'button', class: 'swatch',
-        'aria-label': `نسخ ${color.name} ${getColorCode(color)} — التباين: ${contrastSummary}`,
+        'aria-label': translate('aria.copy_swatch', 'نسخ {name} {code} — التباين: {summary}', {
+          name: color.name, code: getColorCode(color), summary: contrastSummary,
+        }),
       });
 
       const preview = createElement('span', { class: 'swatch-color' });
@@ -1291,7 +1388,7 @@
       image.dataset.src = url;
       image.addEventListener('error', () => {
         log.warn('تعذّر تحميل الصورة المصغّرة:', url);
-        image.replaceWith(createPlaceholder(palette, IMAGE_ERROR_LABEL));
+        image.replaceWith(createPlaceholder(palette, translate('showcase.image_error', IMAGE_ERROR_LABEL)));
       });
       thumb.appendChild(image);
       lazyLoader.watch(image);
@@ -1301,7 +1398,7 @@
     /** يبني شبكة الأنظمة مرة واحدة (حتى لا تُعاد طلبات الصور عند كل اختيار). */
     function buildGrid() {
       dom.grid.replaceChildren();
-      dom.gridTitle.textContent = `جميع الأنظمة اللونية (${state.palettes.length})`;
+      dom.gridTitle.textContent = translate('showcase.all_palettes', 'جميع الأنظمة اللونية ({count})', { count: state.palettes.length });
       state.palettes.forEach((palette, index) => {
         const card = createElement('button', { type: 'button', class: 'palette-card', 'aria-pressed': 'false' });
         const head = createElement('span', { class: 'palette-card-head' });
@@ -1309,7 +1406,7 @@
 
         const foot = createElement('span', { class: 'palette-card-foot' });
         foot.append(
-          createElement('span', {}, 'معاينة النظام'),
+          createElement('span', {}, translate('showcase.card_foot', 'معاينة النظام')),
           createElement('span', { class: 'mono' }, palette.colors.map((color) => color.hex).join(' ')),
         );
         card.append(createThumbnail(palette), head, createMiniBar(palette), foot);
@@ -1319,7 +1416,6 @@
         });
         dom.grid.appendChild(card);
       });
-      dom.moreButton?.addEventListener('click', showMoreCards);
       applyGridVisibility();
     }
 
@@ -1332,7 +1428,7 @@
       if (!dom.moreButton || !dom.moreLabel) return;
       const remaining = cards.length - state.gridVisibleCount;
       dom.moreButton.hidden = remaining <= 0;
-      dom.moreLabel.textContent = `عرض المزيد (${Math.max(remaining, 0)})`;
+      dom.moreLabel.textContent = translate('showcase.more', 'عرض المزيد ({count})', { count: Math.max(remaining, 0) });
     }
 
     /** يُظهر الدفعة التالية من البطاقات وينقل التركيز لأول بطاقة جديدة. */
@@ -1351,7 +1447,7 @@
         card.querySelector('.palette-active-tag')?.remove();
         if (isActive) {
           card.querySelector('.palette-card-head').appendChild(
-            createElement('span', { class: 'palette-active-tag' }, 'نشط'),
+            createElement('span', { class: 'palette-active-tag' }, translate('showcase.active', 'نشط')),
           );
         }
       });
@@ -1396,7 +1492,7 @@
       dom.image.alt = palette.imageAlt;
       const nextSrc = getImageUrl(palette);
       if (!nextSrc) {
-        showShowcasePlaceholder(palette, PLACEHOLDER_LABEL);
+        showShowcasePlaceholder(palette, translate('showcase.no_image', PLACEHOLDER_LABEL));
         return;
       }
       clearShowcasePlaceholder();
@@ -1416,7 +1512,7 @@
       const palette = getActivePalette();
       if (!palette || !dom.image.getAttribute('src')) return;
       log.warn('تعذّر تحميل صورة العرض:', dom.image.src);
-      showShowcasePlaceholder(palette, IMAGE_ERROR_LABEL);
+      showShowcasePlaceholder(palette, translate('showcase.image_error', IMAGE_ERROR_LABEL));
     }
 
     /**
@@ -1426,7 +1522,7 @@
     function updatePreviewAvailability(palette) {
       const hasImage = Boolean(palette.image);
       dom.miniButton.disabled = !hasImage;
-      dom.miniButton.title = hasImage ? '' : PLACEHOLDER_LABEL;
+      dom.miniButton.title = hasImage ? '' : translate('showcase.no_image', PLACEHOLDER_LABEL);
     }
 
     /* ---------- التحديد ---------- */
@@ -1469,7 +1565,7 @@
 
       dom.title.textContent = palette.title;
       dom.description.textContent = palette.description;
-      dom.product.textContent = 'المنتج: ' + palette.product;
+      dom.product.textContent = translate('showcase.product_prefix', 'المنتج: {product}', { product: palette.product });
       dom.panel.setAttribute('aria-labelledby', 'tab-' + palette.id);
 
       swapImage(palette);
@@ -1503,7 +1599,6 @@
 
     /** يربط أحداث المعاينة: الفتح، والإغلاق بالزر أو بالنقر على الخلفية أو بمفتاح Esc. */
     function bindPreview() {
-      dom.miniButton.textContent = PREVIEW_LABEL;
       dom.miniButton.addEventListener('click', openPreview);
       dom.lightbox.closeButton.addEventListener('click', closePreview);
       dom.lightbox.root.addEventListener('click', (event) => {
@@ -1512,7 +1607,7 @@
       dom.lightbox.image.addEventListener('error', () => {
         log.error('تعذّر تحميل الصورة:', dom.lightbox.image.src);
         closePreview();
-        showToast('تعذّر تحميل الصورة، تحقق من اسمها في مجلد images', true);
+        showToast(translate('toast.image_failed', 'تعذّر تحميل الصورة، تحقق من اسمها في مجلد images'), true);
       });
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !dom.lightbox.root.hidden) closePreview();
@@ -1571,7 +1666,7 @@
         log.error('تعذّر التصدير، صيغة أو نظام غير معروف:', formatKey);
         return;
       }
-      await copyWithFeedback(format.build(palette), `تم نسخ ${format.label}`);
+      await copyWithFeedback(format.build(palette), translate('toast.copied_format', 'تم نسخ {label}', { label: format.label }));
     }
 
     /**
@@ -1604,15 +1699,23 @@
       const isActive = mode !== CVD_NONE;
       state.cvdMode = mode;
       if (isActive) dom.panel.dataset.cvd = mode; else delete dom.panel.dataset.cvd;
-      dom.simLabel.textContent = entry.label;
       dom.simBanner.hidden = !isActive;
-      syncExtractCvd(mode, entry.label);
+      syncCvdLabels();
       refreshMenuChecks();
+    }
+
+    /** يحدّث اسم وضع المحاكاة في الشريط وقسم الاستخراج بلغة الصفحة. */
+    function syncCvdLabels() {
+      const entry = CVD_MODES.find((candidate) => candidate.key === state.cvdMode);
+      if (!entry) return;
+      const label = getCvdLabel(entry);
+      dom.simLabel.textContent = label;
+      syncExtractCvd(state.cvdMode, label);
     }
 
     /** @returns {HTMLElement} مجموعة عناصر التصدير مبنية من EXPORT_FORMATS */
     function buildExportGroup() {
-      const group = createMenuGroup('menu-title-export', 'نسخ / تصدير');
+      const group = createMenuGroup('menu-title-export', translate('menu.export', 'نسخ / تصدير'));
       Object.entries(EXPORT_FORMATS).forEach(([key, format]) => {
         const item = createMenuItem(format.label, 'menuitem', 'i-code');
         item.addEventListener('click', () => {
@@ -1647,11 +1750,11 @@
     /** يبني محتوى القائمة مرة واحدة. */
     function buildSettingsMenu() {
       const formatOptions = COLOR_FORMATS.map((value) => ({ value, label: value.toUpperCase() }));
-      const cvdOptions = CVD_MODES.map(({ key, label }) => ({ value: key, label }));
+      const cvdOptions = CVD_MODES.map((mode) => ({ value: mode.key, label: getCvdLabel(mode) }));
       dom.menuPopup.replaceChildren(
         buildExportGroup(),
-        buildRadioGroup('format', 'صيغة اللون', formatOptions, setColorFormat),
-        buildRadioGroup('cvd', 'محاكاة عمى الألوان', cvdOptions, setCvdMode),
+        buildRadioGroup('format', translate('menu.format', 'صيغة اللون'), formatOptions, setColorFormat),
+        buildRadioGroup('cvd', translate('menu.cvd', 'محاكاة عمى الألوان'), cvdOptions, setCvdMode),
       );
       refreshMenuChecks();
     }
@@ -1714,18 +1817,20 @@
       dom.extractSwatches.replaceChildren();
       dom.extractSwatches.dataset.format = state.colorFormat;
 
-      extractedColors.forEach((color) => {
+      extractedColors.forEach((extracted, index) => {
+        const color = { ...extracted, name: translate('extract.color_n', 'لون {n}', { n: index + 1 }) };
         const percent = formatShare(color.share);
         const code = getColorCode(color);
         const segment = createElement('button', {
           type: 'button', class: 'ratio-seg',
-          'aria-label': `${percent}% ${color.name} — نسخ ${code}`, title: code,
+          'aria-label': translate('aria.copy_ratio', '{percent}% {name} — نسخ {code}', { percent, name: color.name, code }),
+          title: code,
         });
         segment.style.flexBasis = color.share * PERCENT_MAX + '%';
         segment.style.backgroundColor = color.hex;
         segment.style.color = pickReadableOn(color.hex);
         if (color.share >= MIN_LABELED_SHARE) segment.textContent = percent + '%';
-        segment.addEventListener('click', () => copyColorCode(color));
+        segment.addEventListener('click', () => copyColorCode(extracted));
         dom.extractBar.appendChild(segment);
         dom.extractSwatches.appendChild(createSwatchButton(color, `${percent}%`));
       });
@@ -1735,7 +1840,7 @@
     function runExtraction() {
       if (!state.extractedPixels) return;
       const colors = extractDominantColors(state.extractedPixels, state.extractCount);
-      state.extractedColors = colors.map((color, index) => ({ ...color, name: `لون ${index + 1}` }));
+      state.extractedColors = colors;
       dom.extractResults.hidden = false;
       renderExtractedColors();
     }
@@ -1747,6 +1852,15 @@
     function setExtractError(message = '') {
       dom.extractError.textContent = message;
       dom.extractError.hidden = !message;
+    }
+
+    /**
+     * يعرض خطأ الاستخراج بلغة الصفحة ويحفظه لإعادة عرضه عند تبديل اللغة.
+     * @param {Error|null} [error=null] null لإخفاء الرسالة
+     */
+    function showExtractError(error = null) {
+      state.extractError = error;
+      setExtractError(error ? describeError(error) : '');
     }
 
     /**
@@ -1768,7 +1882,7 @@
      * @returns {Promise<void>}
      */
     async function handleImageFile(file) {
-      setExtractError();
+      showExtractError();
       let url = '';
       try {
         validateImageFile(file);
@@ -1780,7 +1894,7 @@
         runExtraction();
       } catch (extractError) {
         log.error('فشل استخراج الألوان:', extractError);
-        setExtractError(extractError.message);
+        showExtractError(extractError);
       } finally {
         if (url) URL.revokeObjectURL(url);
       }
@@ -1790,7 +1904,7 @@
     function copyExtractedCodes() {
       if (state.extractedColors.length === 0) return;
       const codes = state.extractedColors.map(getColorCode).join(', ');
-      copyWithFeedback(codes, 'تم نسخ الأكواد:', codes);
+      copyWithFeedback(codes, translate('toast.copied_many', 'تم نسخ الأكواد:'), codes);
     }
 
     /**
@@ -1840,8 +1954,16 @@
         const palette = getActivePalette();
         if (!palette) return;
         const codes = palette.colors.map((color) => color.hex).join(', ');
-        copyWithFeedback(codes, 'تم نسخ الأكواد:', codes);
+        copyWithFeedback(codes, translate('toast.copied_many', 'تم نسخ الأكواد:'), codes);
       });
+    }
+
+    /** تسمية زر قائمة الجوال حسب حالتها (مفتوحة/مغلقة) وبلغة الصفحة. */
+    function syncNavToggleLabel() {
+      const isOpen = dom.nav.classList.contains('is-open');
+      dom.navToggle.setAttribute('aria-label', isOpen
+        ? translate('nav.close', 'إغلاق القائمة')
+        : translate('nav.open', 'فتح القائمة'));
     }
 
     /** قائمة الجوال. */
@@ -1849,7 +1971,7 @@
       const setOpen = (isOpen) => {
         dom.nav.classList.toggle('is-open', isOpen);
         dom.navToggle.setAttribute('aria-expanded', String(isOpen));
-        dom.navToggle.setAttribute('aria-label', isOpen ? 'إغلاق القائمة' : 'فتح القائمة');
+        syncNavToggleLabel();
         dom.navToggle.replaceChildren(createIcon(isOpen ? 'i-close' : 'i-menu'));
       };
       dom.navToggle.addEventListener('click', () => setOpen(!dom.nav.classList.contains('is-open')));
@@ -1889,10 +2011,54 @@
       dom.tablist.replaceChildren(createElement(
         'p',
         { class: 'load-error', role: 'alert' },
-        'تعذّر تحميل الأنظمة اللونية. شغّل الموقع عبر خادم محلي (وليس بفتح الملف مباشرة) وتأكد من وجود ملف color palettes.json بجانب index.html.',
+        translate('load.error', 'تعذّر تحميل الأنظمة اللونية. شغّل الموقع عبر خادم محلي (وليس بفتح الملف مباشرة) وتأكد من وجود ملف color palettes.json بجانب index.html.'),
       ));
+      state.hasLoadError = true;
       dom.panel.hidden = true;
       dom.toolbar.hidden = true;
+    }
+
+    /** يحدّث النصوص الثابتة التي يضبطها هذا الملف بنفسه (لا data-i18n) بلغة الصفحة. */
+    function syncDynamicLabels() {
+      dom.miniButton.textContent = translate('showcase.preview', PREVIEW_LABEL);
+      dom.lightbox.root.setAttribute('aria-label', translate('showcase.preview_dialog', 'معاينة الصورة'));
+      dom.lightbox.closeButton.setAttribute('aria-label', translate('showcase.preview_close', 'إغلاق المعاينة'));
+      syncNavToggleLabel();
+    }
+
+    /**
+     * يعيد رسم كل المحتوى المولَّد بلغة الصفحة الجديدة (النصوص الثابتة يتولاها i18n.js).
+     * يحافظ على النظام النشط وصيغة اللون وعدد البطاقات الظاهرة.
+     */
+    function refreshLanguage() {
+      closeMenu(false);
+      syncDynamicLabels();
+      buildSettingsMenu();
+      syncCvdLabels();
+      showExtractError(state.extractError);
+      renderExtractedColors();
+      if (state.hasLoadError) {
+        renderLoadError();
+        return;
+      }
+      if (state.basePalettes.length === 0) return;
+      state.palettes = state.basePalettes.map(localizePalette);
+      buildGrid();
+      selectPalette(state.activeIndex);
+    }
+
+    /** يجهّز نظام اللغات: ينتظر languages.json ثم يشترك في تبديل اللغة. فشله غير حرج. */
+    async function initLanguage() {
+      if (!global.I18n) {
+        log.warn('i18n.js غير محمّل: يبقى الموقع بالعربية.');
+        return;
+      }
+      try {
+        await global.I18n.init();
+        global.I18n.onChange(refreshLanguage);
+      } catch (languageError) {
+        log.error('تعذّر تجهيز اللغات، سيبقى الموقع بالعربية:', languageError);
+      }
     }
 
     /** نقطة البدء. */
@@ -1900,18 +2066,22 @@
       document.querySelectorAll('.section-head, .rule-item, .showcase, .extract-card, .client-card, .all-palettes')
         .forEach((element) => element.classList.add('reveal'));
       document.documentElement.classList.add('js');
+      await initLanguage();
       dom.image.addEventListener('error', handleShowcaseImageError);
+      dom.moreButton?.addEventListener('click', showMoreCards);
       bindCopyButtons();
       bindPreview();
       bindSettingsMenu();
       bindExtraction();
       bindNavigation();
       bindScrollEffects();
+      syncDynamicLabels();
 
       try {
         const { palettes, errors } = await fetchPalettes();
         errors.forEach(({ index, message }) => log.warn(`تم تخطي النظام رقم ${index + 1}: ${message}`));
-        state.palettes = palettes;
+        state.basePalettes = palettes;
+        state.palettes = palettes.map(localizePalette);
         log.info(`تم تحميل ${palettes.length} نظام لوني`);
       } catch (loadError) {
         log.error('فشل تحميل الأنظمة اللونية:', loadError);

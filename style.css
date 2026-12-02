@@ -883,3 +883,35 @@ body.is-lightbox-open { overflow: hidden; }
 .faq-item[open] { border-color: var(--c-accent); }
 .faq-item[open] .faq-chevron { transform: rotate(180deg); }
 .faq-item p { padding: 0 var(--space-4) var(--space-4); color: var(--ink-soft); }
+
+/* ---------- 23) زر اللغات في التذييل (يملؤه i18n.js من languages.json) ---------- */
+.footer-lang {
+  flex: 1 1 100%; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3);
+  padding-top: var(--space-4); border-top: 1px solid var(--line);
+}
+.footer-lang-label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.footer-lang-label .icon { width: 18px; height: 18px; }
+
+.lang-switch {
+  display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
+  background: var(--surface-low); border: 1px solid var(--line); border-radius: var(--radius-md);
+}
+.lang-btn {
+  padding: 7px 18px; border: 0; border-radius: calc(var(--radius-md) - 3px);
+  background: transparent; color: var(--ink-soft); font-size: 14px; font-weight: 600; line-height: 1.4;
+  transition: background-color var(--t-surface), color var(--t-surface);
+}
+.lang-btn:hover { color: var(--ink); }
+.lang-btn[aria-pressed="true"] { background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--shadow-soft); }
+
+/* ---------- 24) اللغات من اليسار إلى اليمين (LTR): ما كُتب باتجاه RTL صراحةً ---------- */
+[dir="ltr"] .ratio-strip {
+  background: linear-gradient(to right,
+    var(--c-dominant) 0 60%, var(--c-secondary) 60% 90%, var(--c-accent) 90% 100%);
+}
+[dir="ltr"] .ribbon-bar::before { transform-origin: left center; }
+[dir="ltr"] .hl { background-position: 0% 94%; }
+
+@media (max-width: 600px) {
+  .footer-lang { justify-content: center; }
+}

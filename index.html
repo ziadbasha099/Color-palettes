@@ -11,8 +11,8 @@
   
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Color palettes — أنظمة الألوان المتناغمة 60/30/10</title>
-  <meta name="description" content="موقع تفاعلي لاستعراض وتجربة أنظمة الألوان المتناغمة وفق قاعدة 60% أساسي، 30% ثانوي، 10% لافت، مع أكواد HEX قابلة للنسخ ونماذج منتجات واقعية.">
+  <title data-i18n="meta.title_index">Color palettes — أنظمة الألوان المتناغمة 60/30/10</title>
+  <meta name="description" data-i18n-attr="content:meta.description_index" content="موقع تفاعلي لاستعراض وتجربة أنظمة الألوان المتناغمة وفق قاعدة 60% أساسي، 30% ثانوي، 10% لافت، مع أكواد HEX قابلة للنسخ ونماذج منتجات واقعية.">
   <meta name="theme-color" content="#F7F8FA">
   <meta property="og:image" content="https://ziadbasha099.github.io/Color-palettes/images/screen_1%20White.jpg">
 
@@ -21,10 +21,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/jpg" href="images/client.jpg">
   <link rel="stylesheet" href="style.css">
-  
+  <script src="i18n.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+  <a class="skip-link" href="#main" data-i18n="skip.main">تخطَّ إلى المحتوى</a>
 
   <!-- أيقونات SVG مشتركة -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -38,6 +38,7 @@
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <!-- جديد: أيقونة الخلط العشوائي لزر الهبوط -->
     <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M18 2l4 4-4 4M2 6h1.9c1.5 0 2.9.9 3.6 2.2M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8M18 14l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
@@ -69,22 +70,22 @@
   <!-- ============ الترويسة ============ -->
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a class="brand" href="#hero" aria-label="Color palettes — الرئيسية">
+      <a class="brand" href="#hero" aria-label="Color palettes — الرئيسية" data-i18n-attr="aria-label:nav.home_aria">
         <img class="brand-icon" src="images/CP%20icon.png" alt="" width="28" height="28">
         <span class="brand-name" dir="ltr">Color palettes</span>
       </a>
 
-      <nav class="main-nav" id="main-nav" aria-label="التنقل الرئيسي">
-        <a href="#hero">الرئيسية</a>
-        <a href="#rule">قاعدة 60/30/10</a>
-        <a href="#showcase">الأنظمة اللونية</a>
-        <a href="#extract">استخراج الألوان</a>
-        <a href="library.html">مكتبة الألوان</a>
-        <a href="#client">عن المصمم</a>
-        <a href="#faq">الأسئلة الشائعة</a>
+      <nav class="main-nav" id="main-nav" aria-label="التنقل الرئيسي" data-i18n-attr="aria-label:nav.aria">
+        <a href="#hero" data-i18n="nav.home">الرئيسية</a>
+        <a href="#rule" data-i18n="nav.rule">قاعدة 60/30/10</a>
+        <a href="#showcase" data-i18n="nav.showcase">الأنظمة اللونية</a>
+        <a href="#extract" data-i18n="nav.extract">استخراج الألوان</a>
+        <a href="library.html" data-i18n="nav.library">مكتبة الألوان</a>
+        <a href="#client" data-i18n="nav.client">عن المصمم</a>
+        <a href="#faq" data-i18n="nav.faq">الأسئلة الشائعة</a>
       </nav>
 
-      <a class="btn btn-accent header-cta" href="#showcase">استكشف الألوان</a>
+      <a class="btn btn-accent header-cta" href="#showcase" data-i18n="nav.cta">استكشف الألوان</a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">
         <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
@@ -111,45 +112,45 @@
           <p class="hero-tag" style="--i:0">
             <span class="tag-chip" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="tag-text">
-              <strong>مختبر التوازن اللوني</strong>
+              <strong data-i18n="hero.tag">مختبر التوازن اللوني</strong>
               <small dir="ltr">Color Palettes · ZiadBasha</small>
             </span>
           </p>
 
-          <h1 class="hero-title" id="hero-title" style="--i:1">
+          <h1 class="hero-title" id="hero-title" style="--i:1" data-i18n-html="hero.title">
             لوّن <span class="hl">بتوازن</span>،<br>لا بالصدفة
           </h1>
 
-          <p class="lead" style="--i:2">
+          <p class="lead" style="--i:2" data-i18n-html="hero.lead">
             <strong dir="ltr">Color palettes</strong> يُريك كيف تُبنى الألوان في التصميم الناجح:
             لون أساسي يحمل المشهد، وثانوي يدعمه، ولمسة لافتة تقود العين.
             جرّب أنظمة جاهزة على منتجات حقيقية وانسخ أكواد <span dir="ltr">HEX</span> بنقرة.
           </p>
 
           <!-- المعادلة بصرياً: عرض كل جزء يمثّل نسبته الفعلية -->
-          <ul class="ratio-ribbon" style="--i:3" aria-label="قاعدة التوازن اللوني: 60 أساسي، 30 ثانوي، 10 لافت">
+          <ul class="ratio-ribbon" style="--i:3" aria-label="قاعدة التوازن اللوني: 60 أساسي، 30 ثانوي، 10 لافت" data-i18n-attr="aria-label:hero.ribbon_aria">
             <li class="ribbon-item ribbon-item--dominant">
               <span class="ribbon-bar"><b><span data-count="60">60</span>%</b></span>
-              <span class="ribbon-caption">أساسي</span>
+              <span class="ribbon-caption" data-i18n="role.dominant">أساسي</span>
             </li>
             <li class="ribbon-item ribbon-item--secondary" style="--i:1">
               <span class="ribbon-bar"><b><span data-count="30">30</span>%</b></span>
-              <span class="ribbon-caption">ثانوي</span>
+              <span class="ribbon-caption" data-i18n="role.secondary">ثانوي</span>
             </li>
             <li class="ribbon-item ribbon-item--accent" style="--i:2">
               <span class="ribbon-bar"><b><span data-count="10">10</span>%</b></span>
-              <span class="ribbon-caption">لافت</span>
+              <span class="ribbon-caption" data-i18n="role.accent">لافت</span>
             </li>
           </ul>
 
           <div class="hero-actions" style="--i:4">
             <a class="btn btn-accent btn-lg" href="#showcase">
               <svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg>
-              استكشف الأنظمة اللونية
+              <span data-i18n="hero.cta_explore">استكشف الأنظمة اللونية</span>
             </a>
             <button class="btn btn-ghost btn-lg" type="button" id="hero-shuffle">
               <svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg>
-              جرّب نظاماً عشوائياً
+              <span data-i18n="hero.cta_shuffle">جرّب نظاماً عشوائياً</span>
             </button>
           </div>
         </div>
@@ -162,40 +163,40 @@
 
           <article class="rule-card card" aria-labelledby="rule-card-title">
             <header class="rule-card-head">
-              <h2 id="rule-card-title">معادلة التوازن البصري</h2>
-              <p>اضغط أي لون لنسخ كوده</p>
+              <h2 id="rule-card-title" data-i18n="hero.stage_title">معادلة التوازن البصري</h2>
+              <p data-i18n="hero.stage_hint">اضغط أي لون لنسخ كوده</p>
             </header>
-            <div class="rule-stack" id="rule-stack" role="group" aria-label="توزيع الألوان 60 و30 و10"></div>
+            <div class="rule-stack" id="rule-stack" role="group" aria-label="توزيع الألوان 60 و30 و10" data-i18n-attr="aria-label:hero.stack_aria"></div>
           </article>
         </div>
       </div>
 
-      <a class="scroll-cue" href="#rule" aria-label="انتقل إلى شرح القاعدة"><span></span></a>
+      <a class="scroll-cue" href="#rule" aria-label="انتقل إلى شرح القاعدة" data-i18n-attr="aria-label:hero.scroll_aria"><span></span></a>
     </section>
 
     <!-- ============ شرح القاعدة ============ -->
     <section class="section section-tint" id="rule">
       <div class="container">
         <header class="section-head">
-          <h2>ما هي قاعدة 60/30/10؟</h2>
-          <p>طريقة بسيطة لتوزيع اللون في أي واجهة أو منتج أو هوية بصرية، تمنحك توازناً دون عناء.</p>
+          <h2 data-i18n="rule.title">ما هي قاعدة 60/30/10؟</h2>
+          <p data-i18n="rule.lead">طريقة بسيطة لتوزيع اللون في أي واجهة أو منتج أو هوية بصرية، تمنحك توازناً دون عناء.</p>
         </header>
 
         <div class="rule-grid">
           <article class="card rule-item">
             <span class="rule-num rule-num--dominant" dir="ltr">60%</span>
-            <h3>اللون الأساسي</h3>
-            <p>الخلفيات والمساحات الكبيرة. يمنح التصميم مزاجه العام ويريح العين، لذلك يُفضَّل أن يكون هادئاً.</p>
+            <h3 data-i18n="rule.dominant_title">اللون الأساسي</h3>
+            <p data-i18n="rule.dominant_text">الخلفيات والمساحات الكبيرة. يمنح التصميم مزاجه العام ويريح العين، لذلك يُفضَّل أن يكون هادئاً.</p>
           </article>
           <article class="card rule-item">
             <span class="rule-num rule-num--secondary" dir="ltr">30%</span>
-            <h3>اللون الثانوي</h3>
-            <p>البطاقات والأقسام والعناصر الداعمة. يصنع التباين مع الأساسي ويضيف عمقاً وتنظيماً.</p>
+            <h3 data-i18n="rule.secondary_title">اللون الثانوي</h3>
+            <p data-i18n="rule.secondary_text">البطاقات والأقسام والعناصر الداعمة. يصنع التباين مع الأساسي ويضيف عمقاً وتنظيماً.</p>
           </article>
           <article class="card rule-item">
             <span class="rule-num rule-num--accent" dir="ltr">10%</span>
-            <h3>اللون اللافت</h3>
-            <p>الأزرار والروابط والتفاصيل الصغيرة. مساحته محدودة، لكنه يقود الانتباه نحو الإجراء المطلوب.</p>
+            <h3 data-i18n="rule.accent_title">اللون اللافت</h3>
+            <p data-i18n="rule.accent_text">الأزرار والروابط والتفاصيل الصغيرة. مساحته محدودة، لكنه يقود الانتباه نحو الإجراء المطلوب.</p>
           </article>
         </div>
       </div>
@@ -205,24 +206,24 @@
     <section class="section" id="showcase">
       <div class="container">
         <header class="section-head">
-          <h2>المعرض التفاعلي للأنظمة اللونية</h2>
-          <p>اختر نظاماً لتتغير ألوان الموقع بالكامل وتظهر صورة المنتج المطابقة له.</p>
+          <h2 data-i18n="showcase.title">المعرض التفاعلي للأنظمة اللونية</h2>
+          <p data-i18n="showcase.lead">اختر نظاماً لتتغير ألوان الموقع بالكامل وتظهر صورة المنتج المطابقة له.</p>
         </header>
 
         <!-- تبويبات الأنظمة (تُملأ من color palettes.json) -->
-        <div class="tablist" id="palette-tablist" role="tablist" aria-label="اختر نظام الألوان"></div>
+        <div class="tablist" id="palette-tablist" role="tablist" aria-label="اختر نظام الألوان" data-i18n-attr="aria-label:showcase.tabs_aria"></div>
 
         <!-- شريط أدوات المعرض: زر واحد يفتح قائمة (تصدير · صيغة اللون · محاكاة عمى الألوان) -->
         <div class="showcase-toolbar" id="showcase-toolbar">
           <p class="sim-banner" id="sim-banner" role="status" hidden>
-            <span>وضع المحاكاة: <strong id="sim-banner-label" dir="ltr"></strong></span>
-            <button class="sim-banner-stop" type="button" id="sim-stop-btn">إيقاف</button>
+            <span><span data-i18n="sim.mode">وضع المحاكاة:</span> <strong id="sim-banner-label" dir="ltr"></strong></span>
+            <button class="sim-banner-stop" type="button" id="sim-stop-btn" data-i18n="sim.stop">إيقاف</button>
           </p>
           <div class="settings-menu" id="settings-menu">
             <button class="btn btn-ghost settings-trigger" type="button" id="settings-trigger"
                     aria-haspopup="menu" aria-expanded="false" aria-controls="settings-popup">
               <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>
-              نسخ / تصدير
+              <span data-i18n="showcase.menu_btn">نسخ / تصدير</span>
             </button>
             <!-- يُملأ من script.js (عناصر menuitem / menuitemradio) -->
             <div class="settings-popup" id="settings-popup" role="menu" aria-labelledby="settings-trigger" hidden></div>
@@ -235,7 +236,7 @@
             <div class="showcase-image-wrap">
               <!-- بلا src: يحدّده script.js حسب النظام النشط، فلا تُطلب أي صورة قبل الحاجة -->
               <img id="showcase-image" alt="" width="992" height="1071" decoding="async">
-              <span class="badge" id="showcase-badge">نموذج تطبيقي</span>
+              <span class="badge" id="showcase-badge" data-i18n="showcase.badge">نموذج تطبيقي</span>
             </div>
             <figcaption id="showcase-product" class="figure-caption"></figcaption>
           </figure>
@@ -249,22 +250,22 @@
             <!-- شريط النسب -->
             <div class="ratio-block">
               <div class="ratio-block-head">
-                <span>شريط النسب اللونية</span>
+                <span data-i18n="showcase.ratio_title">شريط النسب اللونية</span>
                 <span dir="ltr" class="mono">60% / 30% / 10%</span>
               </div>
-              <div class="ratio-bar" id="ratio-bar" dir="ltr" role="group" aria-label="شريط النسب اللونية"></div>
+              <div class="ratio-bar" id="ratio-bar" dir="ltr" role="group" aria-label="شريط النسب اللونية" data-i18n-attr="aria-label:showcase.ratio_aria"></div>
             </div>
 
             <!-- بطاقات الألوان -->
             <div class="swatches" id="swatches"></div>
 
             <!-- معاينة واجهة مصغّرة -->
-            <div class="mini-ui" aria-label="معاينة واجهة مصغّرة بالنظام المختار">
+            <div class="mini-ui" aria-label="معاينة واجهة مصغّرة بالنظام المختار" data-i18n-attr="aria-label:showcase.mini_aria">
               <div class="mini-ui-bar"><span class="mini-ui-dot"></span><span class="mini-ui-line"></span></div>
               <div class="mini-ui-body">
                 <div class="mini-ui-card">
-                  <span class="mini-ui-title">عنوان البطاقة</span>
-                  <span class="mini-ui-text">نص توضيحي بسيط على السطح الثانوي.</span>
+                  <span class="mini-ui-title" data-i18n="showcase.mini_card_title">عنوان البطاقة</span>
+                  <span class="mini-ui-text" data-i18n="showcase.mini_card_text">نص توضيحي بسيط على السطح الثانوي.</span>
                 </div>
                 <button class="mini-ui-btn" type="button" id="mini-ui-btn">معاينة الصورة</button>
               </div>
@@ -273,7 +274,7 @@
             <div class="showcase-actions">
               <button class="btn btn-ghost" type="button" id="copy-all-btn">
                 <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
-                نسخ الأكواد الثلاثة
+                <span data-i18n="showcase.copy_three">نسخ الأكواد الثلاثة</span>
               </button>
             </div>
           </div>
@@ -298,22 +299,22 @@
     <section class="section section-tint extract" id="extract">
       <div class="container">
         <header class="section-head">
-          <h2>استخراج الألوان من صورة</h2>
-          <p>ارفع صورة (حتى 4 ميجابايت) لنستخرج ألوانها الأبرز. المعالجة تتم بالكامل داخل متصفحك ولا تُرسل الصورة إلى أي خادم.</p>
+          <h2 data-i18n="extract.title">استخراج الألوان من صورة</h2>
+          <p data-i18n="extract.lead">ارفع صورة (حتى 4 ميجابايت) لنستخرج ألوانها الأبرز. المعالجة تتم بالكامل داخل متصفحك ولا تُرسل الصورة إلى أي خادم.</p>
         </header>
 
         <article class="card extract-card" id="extract-panel">
           <div class="extract-input">
             <label class="dropzone" id="extract-dropzone" for="extract-file">
               <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
-              <strong>اسحب الصورة هنا أو اضغط للاختيار</strong>
-              <span class="dropzone-hint">JPG · PNG · WebP · GIF — بحد أقصى 4 ميجابايت</span>
+              <strong data-i18n="extract.drop_title">اسحب الصورة هنا أو اضغط للاختيار</strong>
+              <span class="dropzone-hint" data-i18n="extract.drop_hint">JPG · PNG · WebP · GIF — بحد أقصى 4 ميجابايت</span>
               <input class="visually-hidden" type="file" id="extract-file" accept="image/jpeg,image/png,image/webp,image/gif">
             </label>
             <p class="extract-error" id="extract-error" role="alert" hidden></p>
 
             <figure class="extract-preview-figure" id="extract-preview-figure" hidden>
-              <img class="extract-preview" id="extract-preview" alt="الصورة المرفوعة">
+              <img class="extract-preview" id="extract-preview" alt="الصورة المرفوعة" data-i18n-attr="alt:extract.preview_alt">
               <figcaption id="extract-file-name" class="figure-caption" dir="ltr"></figcaption>
             </figure>
           </div>
@@ -321,20 +322,20 @@
           <div class="extract-results" id="extract-results" hidden>
             <div class="extract-controls">
               <label class="extract-count">
-                <span>عدد الألوان</span>
+                <span data-i18n="extract.count_label">عدد الألوان</span>
                 <select id="extract-count"></select>
               </label>
               <button class="btn btn-ghost" type="button" id="extract-copy-all">
                 <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
-                نسخ كل الأكواد
+                <span data-i18n="extract.copy_all">نسخ كل الأكواد</span>
               </button>
             </div>
 
             <p class="extract-sim-note" id="extract-sim-note" role="status" hidden>
-              محاكاة عمى الألوان مفعّلة: <strong id="extract-sim-label" dir="ltr"></strong> — تُغيَّر من قائمة «نسخ / تصدير» في قسم الأنظمة.
+              <span data-i18n="extract.sim_prefix">محاكاة عمى الألوان مفعّلة:</span> <strong id="extract-sim-label" dir="ltr"></strong> <span data-i18n="extract.sim_suffix">— تُغيَّر من قائمة «نسخ / تصدير» في قسم الأنظمة.</span>
             </p>
 
-            <div class="ratio-bar extract-bar" id="extract-bar" dir="ltr" role="group" aria-label="نسب الألوان المستخرجة"></div>
+            <div class="ratio-bar extract-bar" id="extract-bar" dir="ltr" role="group" aria-label="نسب الألوان المستخرجة" data-i18n-attr="aria-label:extract.bar_aria"></div>
             <div class="swatches extract-swatches" id="extract-swatches"></div>
           </div>
         </article>
@@ -348,12 +349,12 @@
         <article class="card library-cta">
           <div class="library-cta-swatches" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="library-cta-body">
-            <h2>مكتبة الألوان</h2>
-            <p>ابحث عن أي لون باسمه أو كوده، وتصفّح ثلاثين لوناً جاهزاً، وابنِ لونك بعجلة الألوان.</p>
+            <h2 data-i18n="cta.title">مكتبة الألوان</h2>
+            <p data-i18n="cta.text">ابحث عن أي لون باسمه أو كوده، وتصفّح ثلاثين لوناً جاهزاً، وابنِ لونك بعجلة الألوان.</p>
           </div>
           <a class="btn btn-accent btn-lg" href="library.html">
             <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-            افتح مكتبة الألوان
+            <span data-i18n="cta.button">افتح مكتبة الألوان</span>
           </a>
         </article>
       </div>
@@ -364,24 +365,24 @@
       <div class="container container-narrow">
         <article class="card client-card">
           <div class="client-avatar" aria-hidden="true" dir="ltr">
-            <img class="client img" src="images/client.jpg" alt="الصورة الشخصية" loading="lazy">
+            <img class="client img" src="images/client.jpg" alt="الصورة الشخصية" data-i18n-attr="alt:client.avatar_alt" loading="lazy">
           </div>
           <div class="client-body">
-            <span class="eyebrow">صاحب المشروع</span>
+            <span class="eyebrow" data-i18n="client.eyebrow">صاحب المشروع</span>
             <h2 dir="ltr" class="client-name">ZiadBasha</h2>
-            <p>
+            <p data-i18n="client.text">
               مهتم بتنسيق الألوان وبناء الأنظمة البصرية المتوازنة للمنتجات والعلامات التجارية.
               يعتمد أسلوبه البصري على ثلاثة أسس: توزيع لوني مدروس بقاعدة 60/30/10، وعرض المنتج في سياق واقعي،
               وتباين واضح يضمن قراءة مريحة مهما تغيّرت الألوان.
             </p>
             <ul class="client-traits">
-              <li>توازن لوني مدروس</li>
-              <li>نماذج منتجات واقعية</li>
-              <li>تباين وقراءة مريحة</li>
+              <li data-i18n="client.trait1">توازن لوني مدروس</li>
+              <li data-i18n="client.trait2">نماذج منتجات واقعية</li>
+              <li data-i18n="client.trait3">تباين وقراءة مريحة</li>
             </ul>
             <a class="btn btn-accent" href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer">
               <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
-              زيارة موقع <span dir="ltr">ZiadBasha</span>
+              <span data-i18n-html="client.visit">زيارة موقع <span dir="ltr">ZiadBasha</span></span>
             </a>
           </div>
         </article>
@@ -392,38 +393,38 @@
     <section class="section section-tint" id="faq" aria-labelledby="faq-title">
       <div class="container container-narrow">
         <header class="section-head">
-          <h2 id="faq-title">الأسئلة الشائعة</h2>
-          <p>إجابات سريعة عن أكثر ما يُسأل عنه حول الموقع.</p>
+          <h2 id="faq-title" data-i18n="faq.title">الأسئلة الشائعة</h2>
+          <p data-i18n="faq.lead">إجابات سريعة عن أكثر ما يُسأل عنه حول الموقع.</p>
         </header>
 
         <div class="faq-list">
           <details class="faq-item card">
             <summary>
-              <span>ما هو <span dir="ltr">Color Palettes</span>؟</span>
+              <span data-i18n-html="faq.q1">ما هو <span dir="ltr">Color Palettes</span>؟</span>
               <svg class="icon faq-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
             </summary>
-            <p>موقع عربي تفاعلي يعرض أنظمة ألوان متناغمة مبنية على قاعدة 60/30/10 (أساسي، ثانوي، لافت)، مع نماذج منتجات واقعية لكل نظام وأكواد ألوان جاهزة للنسخ بنقرة واحدة.</p>
+            <p data-i18n="faq.a1">موقع عربي تفاعلي يعرض أنظمة ألوان متناغمة مبنية على قاعدة 60/30/10 (أساسي، ثانوي، لافت)، مع نماذج منتجات واقعية لكل نظام وأكواد ألوان جاهزة للنسخ بنقرة واحدة.</p>
           </details>
           <details class="faq-item card">
             <summary>
-              <span>ما هي مميزات الموقع؟</span>
+              <span data-i18n="faq.q2">ما هي مميزات الموقع؟</span>
               <svg class="icon faq-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
             </summary>
-            <p>أنظمة لونية جاهزة مع صور مطابقة، ونسخ الأكواد بصيغ <span dir="ltr">HEX / RGB / HSL</span>، وتصدير النظام للمشاريع، وفاحص تباين وفق معايير <span dir="ltr">WCAG</span>، ومحاكاة عمى الألوان، واستخراج الألوان من أي صورة، ومكتبة ألوان مع عجلة ألوان، وتصميم متجاوب يعمل على الجوال والحاسوب.</p>
+            <p data-i18n-html="faq.a2">أنظمة لونية جاهزة مع صور مطابقة، ونسخ الأكواد بصيغ <span dir="ltr">HEX / RGB / HSL</span>، وتصدير النظام للمشاريع، وفاحص تباين وفق معايير <span dir="ltr">WCAG</span>، ومحاكاة عمى الألوان، واستخراج الألوان من أي صورة، ومكتبة ألوان مع عجلة ألوان، وتصميم متجاوب يعمل على الجوال والحاسوب.</p>
           </details>
           <details class="faq-item card">
             <summary>
-              <span>هل الموقع مجاني أم مدفوع؟</span>
+              <span data-i18n="faq.q3">هل الموقع مجاني أم مدفوع؟</span>
               <svg class="icon faq-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
             </summary>
-            <p>الموقع مجاني بالكامل، ويمكنك استخدام جميع أدواته دون تسجيل أو اشتراك.</p>
+            <p data-i18n="faq.a3">الموقع مجاني بالكامل، ويمكنك استخدام جميع أدواته دون تسجيل أو اشتراك.</p>
           </details>
           <details class="faq-item card">
             <summary>
-              <span>كيف يتم استخراج الألوان من الصورة محليًا؟</span>
+              <span data-i18n="faq.q4">كيف يتم استخراج الألوان من الصورة محليًا؟</span>
               <svg class="icon faq-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
             </summary>
-            <p>تُقرأ الصورة داخل متصفحك فقط: تُرسم بنسخة مصغّرة على عنصر canvas ثم تُحلَّل بكسلاتها لاستخراج الألوان الأبرز ونسبها. لا تُرفع الصورة إلى أي خادم، وتبقى على جهازك طوال العملية.</p>
+            <p data-i18n="faq.a4">تُقرأ الصورة داخل متصفحك فقط: تُرسم بنسخة مصغّرة على عنصر canvas ثم تُحلَّل بكسلاتها لاستخراج الألوان الأبرز ونسبها. لا تُرفع الصورة إلى أي خادم، وتبقى على جهازك طوال العملية.</p>
           </details>
         </div>
       </div>
@@ -438,27 +439,36 @@
           <img class="brand-icon" src="images/CP%20icon.png" alt="" width="28" height="28">
           <span class="brand-name" dir="ltr">Color palettes</span>
         </a>
-        <p>مرجع عربي تفاعلي لاستعراض وتطبيق أنظمة الألوان المتناغمة بنسبة 60% / 30% / 10% لصالح <span dir="ltr">ZiadBasha</span>.</p>
+        <p data-i18n-html="footer.about">مرجع عربي تفاعلي لاستعراض وتطبيق أنظمة الألوان المتناغمة بنسبة 60% / 30% / 10% لصالح <span dir="ltr">ZiadBasha</span>.</p>
       </div>
 
-      <nav class="footer-nav" aria-label="روابط التذييل">
-        <a href="#hero">الرئيسية</a>
-        <a href="#rule">قاعدة 60/30/10</a>
-        <a href="#showcase">الأنظمة اللونية</a>
-        <a href="#extract">استخراج الألوان</a>
-        <a href="library.html">مكتبة الألوان</a>
-        <a href="#client">عن العميل</a>
-        <a href="#faq">الأسئلة الشائعة</a>
+      <nav class="footer-nav" aria-label="روابط التذييل" data-i18n-attr="aria-label:footer.nav_aria">
+        <a href="#hero" data-i18n="nav.home">الرئيسية</a>
+        <a href="#rule" data-i18n="nav.rule">قاعدة 60/30/10</a>
+        <a href="#showcase" data-i18n="nav.showcase">الأنظمة اللونية</a>
+        <a href="#extract" data-i18n="nav.extract">استخراج الألوان</a>
+        <a href="library.html" data-i18n="nav.library">مكتبة الألوان</a>
+        <a href="#client" data-i18n="footer.client_link">عن العميل</a>
+        <a href="#faq" data-i18n="nav.faq">الأسئلة الشائعة</a>
         <a href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer"><span dir="ltr">ZiadBasha</span></a>
       </nav>
+
+      <!-- زر اللغات: يملؤه i18n.js من languages.json (العربية أولاً ثم بقية اللغات) -->
+      <div class="footer-lang" data-lang-host>
+        <span class="footer-lang-label">
+          <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+          <span data-i18n="lang.label">اللغة</span>
+        </span>
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="اللغة" data-i18n-attr="aria-label:lang.label"></div>
+      </div>
     </div>
 
     <!-- ============ 5) أسفل التذييل ============ -->
     <div class="bottom-footer">
       <div class="container bottom-inner">
-        <p>© 2026 <span dir="ltr">Color palettes</span>. جميع الحقوق محفوظة.</p>
+        <p data-i18n-html="footer.copyright">© 2026 <span dir="ltr">Color palettes</span>. جميع الحقوق محفوظة.</p>
         <a class="dev-link" href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer">
-          تم تطوير الموقع من <span dir="ltr">ZiadBasha</span>
+          <span data-i18n-html="footer.dev">تم تطوير الموقع من <span dir="ltr">ZiadBasha</span></span>
           <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
         </a>
       </div>

@@ -56,6 +56,7 @@
   const NUMBER_PATTERN = /-?\d+(?:\.\d+)?/g;
 
   const HINT_DEFAULT = 'اكتب اسماً أو كوداً. «تلقائي» يتعرّف على الصيغة بنفسه.';
+  const PLACEHOLDER_PARAM_PATTERN = /\{(\w+)\}/g;
 
   const log = Object.freeze({
     debug: (...args) => console.debug(LOG_PREFIX, ...args),
@@ -65,10 +66,50 @@
   });
 
   /**
-   * @typedef {{ name: string, hex: string }} LibraryColor
+   * @typedef {{ name: string, hex: string, aliases?: string[] }} LibraryColor   aliases: أسماء بديلة يشملها البحث (الاسم العربي عند عرض لغة أخرى)
    * @typedef {{ r: number, g: number, b: number }} Rgb
    * @typedef {{ h: number, s: number, l: number }} Hsl
    */
+
+  /* ---------- الترجمة ---------- */
+
+  /**
+   * يترجم مفتاحاً عبر i18n.js. إن لم يُحمَّل النظام أو غاب المفتاح يُستعمل النص العربي الاحتياطي،
+   * فلا تنكسر الصفحة أبداً.
+   * @param {string} key مفتاح في languages.json
+   * @param {string} fallback النص العربي (يقبل {name} للمتغيّرات)
+   * @param {Record<string, string|number>} [params]
+   * @returns {string}
+   * @example translate('lib.more_n', 'المزيد ({n})', { n: 12 }); // 'More (12)' بالإنجليزية
+   */
+  function translate(key, fallback, params = {}) {
+    if (global.I18n) return global.I18n.t(key, fallback, params);
+    return fallback.replace(PLACEHOLDER_PARAM_PATTERN, (match, name) => (name in params ? String(params[name]) : match));
+  }
+
+  /**
+   * ألوان المكتبة بأسماء اللغة الحالية. الاسم العربي يبقى اسماً بديلاً حتى يعمل البحث باللغتين.
+   * @param {LibraryColor[]} baseColors الألوان بأسمائها العربية الأصلية
+   * @returns {LibraryColor[]}
+   */
+  function localizeColors(baseColors) {
+    if (!global.I18n) return baseColors;
+    return baseColors.map((color) => {
+      const translatedName = global.I18n.getLibraryColorName(color.hex);
+      return translatedName && translatedName !== color.name
+        ? { ...color, name: translatedName, aliases: [color.name] }
+        : color;
+    });
+  }
+
+  /**
+   * تسمية زر في عنصر التحكم المقسّم (تلقائي تُترجم؛ HEX/RGB/HSL أسماء تقنية ثابتة).
+   * @param {string} value
+   * @returns {string}
+   */
+  function getFormatLabel(value) {
+    return value === INPUT_TYPE_AUTO ? translate('lib.type_auto', FORMAT_LABELS.auto) : FORMAT_LABELS[value];
+  }
 
   /* =====================================================
    * 2) دوال الألوان والبحث النقية
@@ -348,7 +389,8 @@
     const partialDigits = canMatchPartialHex ? partial[1].toUpperCase() : '';
 
     const matches = colors.filter((color) => {
-      if (normalizeText(color.name).includes(needle)) return true;
+      const names = [color.name, ...(color.aliases || [])];
+      if (names.some((name) => normalizeText(name).includes(needle))) return true;
       if (parsedHex) return color.hex === parsedHex;
       return Boolean(partialDigits) && color.hex.slice(1).includes(partialDigits);
     });
@@ -485,16 +527,19 @@
    * @param {string[]} values
    * @param {string} current
    * @param {(value: string) => void} onSelect
-   * @returns {{ setValue: (value: string) => void }}
+   * @returns {{ setValue: (value: string) => void, refreshLabels: () => void }}
    */
   function createSegmented(container, values, current, onSelect) {
     const buttons = values.map((value) => {
       const button = createElement('button', {
         type: 'button', role: 'radio', class: 'seg-btn' + (value === INPUT_TYPE_AUTO ? '' : ' is-latin'),
-      }, FORMAT_LABELS[value]);
+      }, getFormatLabel(value));
       button.dataset.value = value;
       return button;
     });
+
+    /** يعيد كتابة نص كل زر بلغة الصفحة الحالية. */
+    const refreshLabels = () => buttons.forEach((button) => { button.textContent = getFormatLabel(button.dataset.value); });
 
     const setValue = (value) => {
       buttons.forEach((button) => {
@@ -519,23 +564,31 @@
 
     container.replaceChildren(...buttons);
     setValue(current);
-    return { setValue };
+    return { setValue, refreshLabels };
   }
 
-  /** يربط قائمة الجوال في الترويسة. */
+  /**
+   * يربط قائمة الجوال في الترويسة.
+   * @returns {() => void} دالة تحدّث تسمية الزر بلغة الصفحة (تُستدعى عند تبديل اللغة)
+   */
   function bindNavigation() {
     const toggle = document.getElementById('nav-toggle');
     const nav = document.getElementById('main-nav');
-    if (!toggle || !nav) return;
+    if (!toggle || !nav) return () => {};
+    const syncLabel = () => {
+      const isOpen = nav.classList.contains('is-open');
+      toggle.setAttribute('aria-label', isOpen ? translate('nav.close', 'إغلاق القائمة') : translate('nav.open', 'فتح القائمة'));
+    };
     const setOpen = (isOpen) => {
       nav.classList.toggle('is-open', isOpen);
       toggle.setAttribute('aria-expanded', String(isOpen));
-      toggle.setAttribute('aria-label', isOpen ? 'إغلاق القائمة' : 'فتح القائمة');
+      syncLabel();
       toggle.replaceChildren(createIcon(isOpen ? 'i-close' : 'i-menu'));
     };
     toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
     nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+    return syncLabel;
   }
 
   /**
@@ -606,7 +659,8 @@
     };
 
     const state = {
-      /** @type {LibraryColor[]} */ colors: [],
+      /** @type {LibraryColor[]} */ baseColors: [],     // الأسماء العربية الأصلية من JSON
+      /** @type {LibraryColor[]} */ colors: [],         // بأسماء لغة الصفحة الحالية
       query: '',
       inputType: INPUT_TYPE_AUTO,
       /** @type {'hex'|'rgb'|'hsl'} */ displayFormat: DEFAULT_FORMAT,
@@ -616,6 +670,9 @@
       hsl: { ...DEFAULT_HSL },
       isDraggingWheel: false,
       toastTimer: 0,
+      /** @type {{ inputType: { refreshLabels: () => void }|null, displayFormat: { refreshLabels: () => void }|null }} */
+      segmented: { inputType: null, displayFormat: null },
+      syncNavLabel: () => {},
     };
 
     /* ---------- النسخ والإشعارات ---------- */
@@ -681,12 +738,12 @@
     async function copyCode(code, flashTarget = null) {
       const copied = await writeToClipboard(code);
       if (!copied) {
-        dom.toastText.textContent = 'تعذّر النسخ، انسخ الكود يدوياً';
+        dom.toastText.textContent = translate('toast.copy_failed', 'تعذّر النسخ، انسخ الكود يدوياً');
         dom.toast.classList.add('is-error');
         dom.toast.hidden = false;
         return;
       }
-      showToast('تم نسخ الكود:', code);
+      showToast(translate('toast.copied', 'تم نسخ الكود:'), code);
       if (flashTarget) {
         flashTarget.classList.add('is-copied');
         window.setTimeout(() => flashTarget.classList.remove('is-copied'), COPIED_FLASH_MS);
@@ -716,7 +773,7 @@
       const code = formatColor(color.hex, state.displayFormat);
       const card = createElement('button', {
         type: 'button', class: 'color-card', 'data-format': state.displayFormat,
-        'aria-label': `نسخ ${color.name} ${code}`,
+        'aria-label': translate('aria.copy', 'نسخ {name} {code}', { name: color.name, code }),
       });
       card.style.backgroundColor = color.hex;
       card.style.color = pickReadableOn(color.hex);
@@ -731,7 +788,7 @@
 
     /** @returns {string} ملاحظة «الأقرب» للمربع عند غياب تطابق تام */
     function getNearestNote() {
-      return state.results.isNearest ? `الأقرب إلى ${state.results.parsedHex}` : '';
+      return state.results.isNearest ? translate('lib.nearest_note', 'الأقرب إلى {hex}', { hex: state.results.parsedHex }) : '';
     }
 
     /** يحدّث زر «المزيد» وحالة الفراغ والعنوان. */
@@ -740,9 +797,11 @@
       const remaining = total - state.visibleCount;
       const canLoadMore = !isSearching() && remaining > 0;
       dom.moreButton.hidden = !canLoadMore;
-      dom.moreLabel.textContent = canLoadMore ? `المزيد (${remaining})` : 'المزيد';
+      dom.moreLabel.textContent = canLoadMore ? translate('lib.more_n', 'المزيد ({n})', { n: remaining }) : translate('lib.more', 'المزيد');
       dom.empty.hidden = total > 0;
-      dom.gridTitle.textContent = isSearching() ? `نتائج البحث (${total})` : `الألوان (${total})`;
+      dom.gridTitle.textContent = isSearching()
+        ? translate('lib.grid_search', 'نتائج البحث ({n})', { n: total })
+        : translate('lib.grid_all', 'الألوان ({n})', { n: total });
     }
 
     /**
@@ -773,10 +832,12 @@
      */
     function buildHint() {
       const { colors, isNearest, parsedHex } = state.results;
-      if (!isSearching()) return HINT_DEFAULT;
-      if (isNearest) return `لا يوجد تطابق تام مع ${parsedHex}، وهذا أقرب لون في المكتبة.`;
-      if (colors.length === 0) return 'لا توجد نتائج.';
-      return `${colors.length} ${colors.length === 1 ? 'نتيجة' : 'نتائج'}.`;
+      if (!isSearching()) return translate('lib.hint_default', HINT_DEFAULT);
+      if (isNearest) return translate('lib.hint_nearest', 'لا يوجد تطابق تام مع {hex}، وهذا أقرب لون في المكتبة.', { hex: parsedHex });
+      if (colors.length === 0) return translate('lib.hint_none', 'لا توجد نتائج.');
+      return colors.length === 1
+        ? translate('lib.hint_one', '{n} نتيجة.', { n: colors.length })
+        : translate('lib.hint_many', '{n} نتائج.', { n: colors.length });
     }
 
     /** يعيد حساب النتائج حسب النص ونوع الكود ثم يرسم. */
@@ -815,8 +876,8 @@
       const savedFormat = readStorage(FORMAT_STORAGE_KEY);
       state.displayFormat = COLOR_FORMATS.includes(savedFormat) ? savedFormat : DEFAULT_FORMAT;
 
-      createSegmented(dom.inputType, INPUT_TYPES, state.inputType, setInputType);
-      createSegmented(dom.displayFormat, COLOR_FORMATS, state.displayFormat, setDisplayFormat);
+      state.segmented.inputType = createSegmented(dom.inputType, INPUT_TYPES, state.inputType, setInputType);
+      state.segmented.displayFormat = createSegmented(dom.displayFormat, COLOR_FORMATS, state.displayFormat, setDisplayFormat);
 
       dom.input.addEventListener('input', () => { state.query = dom.input.value; runSearch(); });
       dom.form.addEventListener('submit', (event) => event.preventDefault());
@@ -845,7 +906,7 @@
         const code = formatColor(hex, button.dataset.kind);
         button.querySelector('.code-text').textContent = code;
         button.dataset.code = code;
-        button.setAttribute('aria-label', `نسخ ${button.dataset.kind.toUpperCase()} ${code}`);
+        button.setAttribute('aria-label', translate('aria.copy_kind', 'نسخ {kind} {code}', { kind: button.dataset.kind.toUpperCase(), code }));
       });
     }
 
@@ -934,9 +995,41 @@
       dom.form.hidden = true;
     }
 
+    /**
+     * يعيد رسم النصوص المولَّدة بلغة الصفحة الجديدة (النصوص الثابتة يتولاها i18n.js).
+     * يبقي نص البحث وعدد المربعات الظاهرة كما هما.
+     */
+    function refreshLanguage() {
+      state.syncNavLabel();
+      state.segmented.inputType?.refreshLabels();
+      state.segmented.displayFormat?.refreshLabels();
+      renderResult();
+      if (state.baseColors.length === 0) return;
+      state.colors = localizeColors(state.baseColors);
+      state.results = searchColors(state.colors, state.query, state.inputType);
+      dom.hint.textContent = buildHint();
+      renderGrid(false);
+    }
+
+    /** يجهّز نظام اللغات: ينتظر languages.json ثم يشترك في تبديل اللغة. فشله غير حرج. */
+    async function initLanguage() {
+      if (!global.I18n) {
+        log.warn('i18n.js غير محمّل: تبقى الصفحة بالعربية.');
+        return;
+      }
+      try {
+        await global.I18n.init();
+        global.I18n.onChange(refreshLanguage);
+      } catch (languageError) {
+        log.error('تعذّر تجهيز اللغات، ستبقى الصفحة بالعربية:', languageError);
+      }
+    }
+
     /** نقطة البدء. */
     async function init() {
-      bindNavigation();
+      await initLanguage();
+      state.syncNavLabel = bindNavigation();
+      state.syncNavLabel();
       bindWheel();
       bindLibrary();
       applyStoredPalette();
@@ -944,7 +1037,8 @@
       try {
         const { colors, errors } = await fetchLibrary();
         errors.forEach(({ index, message }) => log.warn(`تم تخطي اللون رقم ${index + 1}: ${message}`));
-        state.colors = colors;
+        state.baseColors = colors;
+        state.colors = localizeColors(colors);
         log.info(`تم تحميل ${colors.length} لوناً`);
       } catch (loadError) {
         log.error('فشل تحميل مكتبة الألوان:', loadError);

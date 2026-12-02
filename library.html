@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مكتبة الألوان — Color palettes</title>
-  <meta name="description" content="مكتبة ألوان تفاعلية: ابحث بالاسم أو بكود HEX / RGB / HSL، وتصفّح ثلاثين لوناً، وابنِ لونك بعجلة الألوان.">
+  <title data-i18n="meta.title_library">مكتبة الألوان — Color palettes</title>
+  <meta name="description" data-i18n-attr="content:meta.description_library" content="مكتبة ألوان تفاعلية: ابحث بالاسم أو بكود HEX / RGB / HSL، وتصفّح ثلاثين لوناً، وابنِ لونك بعجلة الألوان.">
   <meta name="theme-color" content="#F7F8FA">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,9 +13,10 @@
   <link rel="icon" type="image/jpg" href="images/client.jpg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="library.css">
+  <script src="i18n.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+  <a class="skip-link" href="#main" data-i18n="skip.main">تخطَّ إلى المحتوى</a>
 
   <!-- أيقونات SVG -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -25,27 +26,28 @@
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
   <!-- ============ الترويسة ============ -->
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a class="brand" href="index.html#hero" aria-label="Color palettes — الرئيسية">
+      <a class="brand" href="index.html#hero" aria-label="Color palettes — الرئيسية" data-i18n-attr="aria-label:nav.home_aria">
         <img class="brand-icon" src="images/CP%20icon.png" alt="" width="28" height="28">
         <span class="brand-name" dir="ltr">Color palettes</span>
       </a>
 
-      <nav class="main-nav" id="main-nav" aria-label="التنقل الرئيسي">
-        <a href="index.html#hero">الرئيسية</a>
-        <a href="index.html#rule">قاعدة 60/30/10</a>
-        <a href="index.html#showcase">الأنظمة اللونية</a>
-        <a href="index.html#extract">استخراج الألوان</a>
-        <a href="library.html" class="is-active" aria-current="page">مكتبة الألوان</a>
-        <a href="index.html#client">عن المصمم</a>
+      <nav class="main-nav" id="main-nav" aria-label="التنقل الرئيسي" data-i18n-attr="aria-label:nav.aria">
+        <a href="index.html#hero" data-i18n="nav.home">الرئيسية</a>
+        <a href="index.html#rule" data-i18n="nav.rule">قاعدة 60/30/10</a>
+        <a href="index.html#showcase" data-i18n="nav.showcase">الأنظمة اللونية</a>
+        <a href="index.html#extract" data-i18n="nav.extract">استخراج الألوان</a>
+        <a href="library.html" class="is-active" aria-current="page" data-i18n="nav.library">مكتبة الألوان</a>
+        <a href="index.html#client" data-i18n="nav.client">عن المصمم</a>
       </nav>
 
-      <a class="btn btn-accent header-cta" href="index.html#showcase">استكشف الألوان</a>
+      <a class="btn btn-accent header-cta" href="index.html#showcase" data-i18n="nav.cta">استكشف الألوان</a>
 
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="فتح القائمة">
         <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
@@ -61,44 +63,44 @@
       <div class="container">
         <header class="section-head">
           <span class="eyebrow">Color Library</span>
-          <h1 class="lib-title">مكتبة الألوان</h1>
-          <p>ابحث عن لون باسمه أو بكوده، وتصفّح ثلاثين لوناً جاهزاً، ثم انسخ الكود بصيغتك المفضّلة بنقرة.</p>
+          <h1 class="lib-title" data-i18n="lib.title">مكتبة الألوان</h1>
+          <p data-i18n="lib.lead">ابحث عن لون باسمه أو بكوده، وتصفّح ثلاثين لوناً جاهزاً، ثم انسخ الكود بصيغتك المفضّلة بنقرة.</p>
         </header>
 
         <!-- البحث -->
         <form class="card search-card" id="search-form" role="search" novalidate>
           <div class="search-row">
             <label class="search-field" for="search-input">
-              <span class="visually-hidden">ابحث عن لون</span>
+              <span class="visually-hidden" data-i18n="lib.search_label">ابحث عن لون</span>
               <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
               <input id="search-input" class="search-input" type="search" autocomplete="off" spellcheck="false"
-                     placeholder="ابحث باسم اللون أو كوده: أحمر، #E4002B، rgb(228, 0, 43)…"
+                     placeholder="ابحث باسم اللون أو كوده: أحمر، #E4002B، rgb(228, 0, 43)…" data-i18n-attr="placeholder:lib.search_placeholder"
                      aria-describedby="search-hint">
-              <button class="search-clear" id="search-clear" type="button" aria-label="مسح البحث" hidden>
+              <button class="search-clear" id="search-clear" type="button" aria-label="مسح البحث" data-i18n-attr="aria-label:lib.clear_aria" hidden>
                 <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
               </button>
             </label>
 
             <div class="control">
-              <span class="control-label" id="input-type-label">نوع الكود المُدخل</span>
+              <span class="control-label" id="input-type-label" data-i18n="lib.input_type">نوع الكود المُدخل</span>
               <div class="seg" id="input-type" role="radiogroup" aria-labelledby="input-type-label"></div>
             </div>
           </div>
-          <p class="search-hint" id="search-hint" role="status" aria-live="polite">اكتب اسماً أو كوداً. «تلقائي» يتعرّف على الصيغة بنفسه.</p>
+          <p class="search-hint" id="search-hint" role="status" aria-live="polite" data-i18n="lib.hint_default">اكتب اسماً أو كوداً. «تلقائي» يتعرّف على الصيغة بنفسه.</p>
         </form>
 
         <!-- أدوات القائمة -->
         <div class="grid-toolbar">
           <h2 class="grid-title" id="grid-title">الألوان</h2>
           <div class="control">
-            <span class="control-label" id="display-format-label">عرض الكود بصيغة</span>
+            <span class="control-label" id="display-format-label" data-i18n="lib.display_format">عرض الكود بصيغة</span>
             <div class="seg" id="display-format" role="radiogroup" aria-labelledby="display-format-label"></div>
           </div>
         </div>
 
         <!-- المربعات -->
         <div class="color-grid" id="color-grid" aria-labelledby="grid-title"></div>
-        <p class="empty-state" id="empty-state" hidden>لا توجد ألوان مطابقة. جرّب اسماً آخر أو صيغة كود مختلفة.</p>
+        <p class="empty-state" id="empty-state" data-i18n="lib.empty" hidden>لا توجد ألوان مطابقة. جرّب اسماً آخر أو صيغة كود مختلفة.</p>
 
         <div class="more-wrap">
           <button class="btn btn-ghost btn-lg" type="button" id="more-btn" hidden>
@@ -107,7 +109,7 @@
           </button>
         </div>
 
-        <p class="load-error" id="load-error" role="alert" hidden>
+        <p class="load-error" id="load-error" role="alert" data-i18n-html="lib.load_error" hidden>
           تعذّر تحميل مكتبة الألوان. شغّل الموقع عبر خادم محلي (وليس بفتح الملف مباشرة) وتأكد من وجود الملف <span dir="ltr">colors library.json</span> بجانب الصفحة.
         </p>
       </div>
@@ -117,8 +119,8 @@
     <section class="section section-tint" id="wheel-section">
       <div class="container">
         <header class="section-head">
-          <h2>عجلة الألوان</h2>
-          <p>حرّك الصبغة على العجلة أو الشريط، وعدّل التشبّع والسطوع لترى اللون الناتج وأكواده فوراً.</p>
+          <h2 data-i18n="lib.wheel_title">عجلة الألوان</h2>
+          <p data-i18n="lib.wheel_lead">حرّك الصبغة على العجلة أو الشريط، وعدّل التشبّع والسطوع لترى اللون الناتج وأكواده فوراً.</p>
         </header>
 
         <article class="card wheel-card">
@@ -131,22 +133,22 @@
 
             <div class="sliders" dir="ltr">
               <label class="slider" for="hue-range">
-                <span class="slider-head"><span class="slider-name">الصبغة · Hue</span><output id="hue-out" for="hue-range">0°</output></span>
+                <span class="slider-head"><span class="slider-name" data-i18n="lib.hue">الصبغة · Hue</span><output id="hue-out" for="hue-range">0°</output></span>
                 <input type="range" id="hue-range" min="0" max="360" step="1" value="349">
               </label>
               <label class="slider" for="sat-range">
-                <span class="slider-head"><span class="slider-name">التشبّع · Saturation</span><output id="sat-out" for="sat-range">100%</output></span>
+                <span class="slider-head"><span class="slider-name" data-i18n="lib.sat">التشبّع · Saturation</span><output id="sat-out" for="sat-range">100%</output></span>
                 <input type="range" id="sat-range" min="0" max="100" step="1" value="100">
               </label>
               <label class="slider" for="light-range">
-                <span class="slider-head"><span class="slider-name">السطوع · Lightness</span><output id="light-out" for="light-range">45%</output></span>
+                <span class="slider-head"><span class="slider-name" data-i18n="lib.light">السطوع · Lightness</span><output id="light-out" for="light-range">45%</output></span>
                 <input type="range" id="light-range" min="0" max="100" step="1" value="45">
               </label>
             </div>
           </div>
 
-          <div class="result" id="result" role="group" aria-label="اللون الناتج">
-            <span class="result-label">اللون الناتج</span>
+          <div class="result" id="result" role="group" aria-label="اللون الناتج" data-i18n-attr="aria-label:lib.result_aria">
+            <span class="result-label" data-i18n="lib.result_label">اللون الناتج</span>
             <div class="result-codes" id="result-codes"></div>
           </div>
         </article>
@@ -162,25 +164,34 @@
           <img class="brand-icon" src="images/CP%20icon.png" alt="" width="28" height="28">
           <span class="brand-name" dir="ltr">Color palettes</span>
         </a>
-        <p>مرجع عربي تفاعلي لاستعراض وتطبيق أنظمة الألوان المتناغمة بنسبة 60% / 30% / 10% لصالح <span dir="ltr">ZiadBasha</span>.</p>
+        <p data-i18n-html="footer.about">مرجع عربي تفاعلي لاستعراض وتطبيق أنظمة الألوان المتناغمة بنسبة 60% / 30% / 10% لصالح <span dir="ltr">ZiadBasha</span>.</p>
       </div>
 
-      <nav class="footer-nav" aria-label="روابط التذييل">
-        <a href="index.html#hero">الرئيسية</a>
-        <a href="index.html#rule">قاعدة 60/30/10</a>
-        <a href="index.html#showcase">الأنظمة اللونية</a>
-        <a href="index.html#extract">استخراج الألوان</a>
-        <a href="library.html">مكتبة الألوان</a>
-        <a href="index.html#client">عن العميل</a>
+      <nav class="footer-nav" aria-label="روابط التذييل" data-i18n-attr="aria-label:footer.nav_aria">
+        <a href="index.html#hero" data-i18n="nav.home">الرئيسية</a>
+        <a href="index.html#rule" data-i18n="nav.rule">قاعدة 60/30/10</a>
+        <a href="index.html#showcase" data-i18n="nav.showcase">الأنظمة اللونية</a>
+        <a href="index.html#extract" data-i18n="nav.extract">استخراج الألوان</a>
+        <a href="library.html" data-i18n="nav.library">مكتبة الألوان</a>
+        <a href="index.html#client" data-i18n="footer.client_link">عن العميل</a>
         <a href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer"><span dir="ltr">ZiadBasha</span></a>
       </nav>
+
+      <!-- زر اللغات: يملؤه i18n.js من languages.json (العربية أولاً ثم بقية اللغات) -->
+      <div class="footer-lang" data-lang-host>
+        <span class="footer-lang-label">
+          <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+          <span data-i18n="lang.label">اللغة</span>
+        </span>
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="اللغة" data-i18n-attr="aria-label:lang.label"></div>
+      </div>
     </div>
 
     <div class="bottom-footer">
       <div class="container bottom-inner">
-        <p>© 2026 <span dir="ltr">Color palettes</span>. جميع الحقوق محفوظة.</p>
+        <p data-i18n-html="footer.copyright">© 2026 <span dir="ltr">Color palettes</span>. جميع الحقوق محفوظة.</p>
         <a class="dev-link" href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer">
-          تم تطوير الموقع من <span dir="ltr">ZiadBasha</span>
+          <span data-i18n-html="footer.dev">تم تطوير الموقع من <span dir="ltr">ZiadBasha</span></span>
           <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
         </a>
       </div>
