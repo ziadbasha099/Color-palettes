@@ -16,21 +16,6 @@
   --c-on-accent: #FFFFFF;
   --c-accent-text: #B60020;   /* لون لافت مقروء على الأبيض (≥ 4.5:1) */
 
-  /* ألوان مشتقة */
-  --c-secondary-soft: color-mix(in srgb, var(--c-secondary) 16%, #fff);
-  --c-secondary-line: color-mix(in srgb, var(--c-secondary) 45%, #E5E7EB);
-  --c-accent-soft: color-mix(in srgb, var(--c-accent) 12%, #fff);
-
-  /* الهيكل المحايد */
-  --bg: #F7F8FA;
-  --surface: #FFFFFF;
-  --surface-low: #F1F3F6;
-  --ink: #111827;
-  --ink-soft: #4B5563;
-  --line: #E5E7EB;
-  --success: #16A34A;
-  --error: #DC2626;
-
   /* الخطوط */
   --font-display: "Cairo", system-ui, sans-serif;
   --font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
@@ -57,6 +42,55 @@
   --t-fast: 150ms ease-out;
   --t-surface: 320ms cubic-bezier(0.2, 0, 0, 1);
 }
+
+/* الهيكل الفاتح: يُعاد على .hero ليبقى قسم الهبوط فاتحاً في الوضع المظلم */
+:root,
+:root[data-theme="dark"] .hero {
+  color-scheme: only light; /* يمنع التعتيم الإجباري من المتصفح */
+
+  /* ألوان مشتقة */
+  --c-secondary-soft: color-mix(in srgb, var(--c-secondary) 16%, #fff);
+  --c-secondary-line: color-mix(in srgb, var(--c-secondary) 45%, #E5E7EB);
+  --c-accent-soft: color-mix(in srgb, var(--c-accent) 12%, #fff);
+
+  /* الهيكل المحايد */
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-low: #F1F3F6;
+  --ink: #111827;
+  --ink-soft: #4B5563;
+  --placeholder: #6B7280;
+  --line: #E5E7EB;
+  --success: #16A34A;
+  --error: #DC2626;
+}
+
+/* أسطح داكنة دائماً (التذييل السفلي، الإشعارات …) فلا تتبع انقلاب --ink */
+:root {
+  --inverse-bg: #111827;
+  --accent-text-on-light: var(--c-accent-text);
+}
+
+/* ---------- الوضع المظلم: الهيكل المحايد فقط، دون ألوان الأنظمة ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-secondary-soft: color-mix(in srgb, var(--c-secondary) 16%, #171A21);
+  --c-secondary-line: color-mix(in srgb, var(--c-secondary) 35%, #2E3440);
+  --c-accent-soft: color-mix(in srgb, var(--c-accent) 18%, #171A21);
+  --bg: #0F1115;
+  --surface: #171A21;
+  --surface-low: #1F232C;
+  --ink: #F3F4F6;
+  --ink-soft: #B6BCC8;
+  --placeholder: #969DAB;
+  --line: #2E3440;
+  --success: #4ADE80;
+  --error: #F87171;
+  --inverse-bg: #050608;
+}
+/* على body لأن السكربت يكتب --c-accent-text مباشرة على <html> */
+:root[data-theme="dark"] body { --c-accent-text: color-mix(in srgb, var(--c-accent) 45%, #fff); }
+:root[data-theme="dark"] .hero { --c-accent-text: var(--accent-text-on-light); color: var(--ink); }
 
 /* ---------- 2) الأساسيات ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -103,7 +137,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .skip-link {
   position: absolute; top: -60px; inset-inline-start: 16px; z-index: 100;
-  padding: 8px 16px; background: var(--ink); color: #fff; border-radius: var(--radius-sm);
+  padding: 8px 16px; background: var(--inverse-bg); color: #fff; border-radius: var(--radius-sm);
 }
 .skip-link:focus { top: 8px; }
 
@@ -379,7 +413,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .footer-nav a { font-size: 15px; font-weight: 500; color: var(--ink-soft); transition: color var(--t-fast); }
 .footer-nav a:hover { color: var(--c-accent-text); text-decoration: underline; text-underline-offset: 6px; }
 
-.bottom-footer { background: var(--ink); color: #D1D5DB; }
+.bottom-footer { background: var(--inverse-bg); color: #D1D5DB; }
 .bottom-inner { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-block: 18px; flex-wrap: wrap; }
 .bottom-inner p { font-size: 13px; }
 .dev-link {
@@ -394,7 +428,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .toast {
   position: fixed; bottom: 24px; inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 32px);
   display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; z-index: 90;
-  border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px;
+  border-radius: 999px; background: var(--inverse-bg); color: #fff; font-weight: 600; font-size: 14px;
   box-shadow: var(--shadow-lift);
   animation: toast-in 260ms cubic-bezier(0.2, 0, 0, 1);
 }
@@ -462,7 +496,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .lightbox-close {
   position: absolute; top: var(--space-3); inset-inline-end: var(--space-3);
   width: 44px; height: 44px; border: 0; border-radius: 50%;
-  display: grid; place-items: center; background: #fff; color: var(--ink);
+  display: grid; place-items: center; background: #fff; color: var(--inverse-bg);
 }
 body.is-lightbox-open { overflow: hidden; }
 
@@ -510,9 +544,9 @@ body.is-lightbox-open { overflow: hidden; }
 .sim-banner {
   display: inline-flex; align-items: center; gap: var(--space-3);
   padding: 6px; padding-inline-start: 16px; border-radius: 999px;
-  background: var(--ink); color: #fff; font-size: 14px; font-weight: 600;
+  background: var(--inverse-bg); color: #fff; font-size: 14px; font-weight: 600;
 }
-.sim-banner-stop { padding: 2px 14px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; }
+.sim-banner-stop { padding: 2px 14px; border: 0; border-radius: 999px; background: #fff; color: var(--inverse-bg); font-size: 13px; font-weight: 700; }
 .sim-banner-stop:focus-visible { outline-color: #fff; }
 
 /* ---------- 17) محاكاة عمى الألوان (على العناصر المحدّدة فقط، لا على الصفحة كلها) ---------- */
@@ -563,7 +597,7 @@ body.is-lightbox-open { overflow: hidden; }
 .extract-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .extract-count { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: 14px; }
 .extract-count select { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; }
-.extract-sim-note { padding: 8px 14px; border-radius: var(--radius-sm); background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
+.extract-sim-note { padding: 8px 14px; border-radius: var(--radius-sm); background: var(--inverse-bg); color: #fff; font-size: 13px; font-weight: 600; }
 .extract-swatches { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 
 /* محاكاة عمى الألوان على نتائج الاستخراج والصورة المرفوعة */
@@ -915,3 +949,16 @@ body.is-lightbox-open { overflow: hidden; }
 @media (max-width: 600px) {
   .footer-lang { justify-content: center; }
 }
+
+/* ---------- 25) زر الوضع المظلم في التذييل ---------- */
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: 8px 16px;
+  background: var(--surface-low); color: var(--ink); border: 1px solid var(--line); border-radius: 999px;
+  font-size: 14px; font-weight: 600;
+}
+.theme-toggle:hover { border-color: var(--c-accent); }
+.theme-switch { display: flex; width: 38px; height: 22px; padding: 3px; border-radius: 999px; background: var(--placeholder); }
+.theme-switch::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.theme-toggle[aria-pressed="true"] .theme-switch { justify-content: flex-end; background: var(--c-accent); box-shadow: 0 0 0 1px var(--ink-soft); }
+.theme-toggle[aria-pressed="true"] .theme-switch::before { background: var(--c-on-accent); }
+@media (max-width: 600px) { .theme-toggle { margin-inline: auto; } }

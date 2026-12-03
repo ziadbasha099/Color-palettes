@@ -33,7 +33,7 @@
   background: var(--surface); color: var(--ink); font: inherit; font-size: 15px;
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
-.search-input::placeholder { color: #6B7280; }
+.search-input::placeholder { color: var(--placeholder); }
 .search-input:focus-visible { outline: 3px solid var(--c-accent-text); outline-offset: 2px; border-color: var(--c-accent); }
 .search-input::-webkit-search-cancel-button { display: none; }
 .search-clear {

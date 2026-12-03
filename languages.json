@@ -15,6 +15,7 @@
         "meta.description_library": "An interactive color library: search by name or by HEX / RGB / HSL code, browse thirty colors, and build your own with the color wheel.",
 
         "skip.main": "Skip to content",
+        "theme.dark_mode": "Dark mode",
 
         "nav.home_aria": "Color palettes — Home",
         "nav.aria": "Main navigation",

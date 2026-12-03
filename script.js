@@ -1561,7 +1561,6 @@
       state.activeIndex = index;
 
       Object.entries(buildCssVariables(palette)).forEach(([name, value]) => dom.root.style.setProperty(name, value));
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#F7F8FA');
 
       dom.title.textContent = palette.title;
       dom.description.textContent = palette.description;

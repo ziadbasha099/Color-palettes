@@ -7,6 +7,8 @@
   <meta name="description" data-i18n-attr="content:meta.description_library" content="مكتبة ألوان عربية تفاعلية: ابحث عن أي لون باسمه أو بكود HEX / RGB / HSL، وتصفّح ثلاثين لوناً جاهزاً، وابنِ لونك بعجلة الألوان وانسخ كوده.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#F7F8FA">
+  <meta name="color-scheme" content="only light">
+  <script src="theme.js"></script>
   <link rel="canonical" href="https://color-palettes-seven.vercel.app/library.html">
 
   <!-- Open Graph / Twitter -->
@@ -206,6 +208,11 @@
         <a href="index.html#client" data-i18n="footer.client_link">عن العميل</a>
         <a href="https://ziad-basha-website.vercel.app/" target="_blank" rel="noopener noreferrer"><span dir="ltr">ZiadBasha</span></a>
       </nav>
+
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+        <span class="theme-switch" aria-hidden="true"></span>
+        <span data-i18n="theme.dark_mode">الوضع المظلم</span>
+      </button>
 
       <!-- زر اللغات: يملؤه i18n.js من languages.json (العربية أولاً ثم بقية اللغات) -->
       <div class="footer-lang" data-lang-host>
