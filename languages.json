@@ -9,15 +9,16 @@
       "name": "English",
       "dir": "ltr",
       "strings": {
-        "meta.title_index": "Color palettes — Harmonious 60/30/10 color systems",
-        "meta.title_library": "Color Library — Color palettes",
-        "meta.description_index": "An interactive site to explore and try harmonious color systems based on the 60% dominant, 30% secondary, 10% accent rule, with copyable HEX codes and realistic product mockups.",
-        "meta.description_library": "An interactive color library: search by name or by HEX / RGB / HSL code, browse thirty colors, and build your own with the color wheel.",
+        "brand.name": "Taif",
+        "meta.title_index": "Taif — Color Palettes: harmonious 60/30/10 color systems",
+        "meta.title_library": "Color Library — Taif Color Palettes",
+        "meta.description_index": "Taif Color Palettes: an interactive site to explore and try harmonious color systems based on the 60% dominant, 30% secondary, 10% accent rule, with copyable HEX codes and realistic product mockups.",
+        "meta.description_library": "Taif Color Palettes, an interactive color library: search by name or by HEX / RGB / HSL code, browse thirty colors, and build your own with the color wheel.",
 
         "skip.main": "Skip to content",
         "theme.dark_mode": "Dark mode",
 
-        "nav.home_aria": "Color palettes — Home",
+        "nav.home_aria": "Taif — Home",
         "nav.aria": "Main navigation",
         "nav.home": "Home",
         "nav.rule": "60/30/10 Rule",
@@ -36,7 +37,7 @@
 
         "hero.tag": "Color Balance Lab",
         "hero.title": "Color with <span class=\"hl\">balance</span>,<br>not by chance",
-        "hero.lead": "<strong dir=\"ltr\">Color palettes</strong> shows you how colors are built in successful design: a dominant color that carries the scene, a secondary that supports it, and a striking accent that guides the eye. Try ready-made systems on real products and copy <span dir=\"ltr\">HEX</span> codes in one click.",
+        "hero.lead": "<strong dir=\"ltr\">Taif</strong> shows you how colors are built in successful design: a dominant color that carries the scene, a secondary that supports it, and a striking accent that guides the eye. Try ready-made systems on real products and copy <span dir=\"ltr\">HEX</span> codes in one click.",
         "hero.ribbon_aria": "Color balance rule: 60 dominant, 30 secondary, 10 accent",
         "hero.cta_explore": "Explore color systems",
         "hero.cta_shuffle": "Try a random system",
@@ -112,8 +113,8 @@
 
         "faq.title": "Frequently asked questions",
         "faq.lead": "Quick answers to the most common questions about the site.",
-        "faq.q1": "What is <span dir=\"ltr\">Color Palettes</span>?",
-        "faq.a1": "An interactive Arabic website that presents harmonious color systems built on the 60/30/10 rule (dominant, secondary, accent), with realistic product mockups for each system and color codes ready to copy in one click.",
+        "faq.q1": "What is <span dir=\"ltr\">Taif</span>?",
+        "faq.a1": "Taif (Color Palettes) is an interactive Arabic website that presents harmonious color systems built on the 60/30/10 rule (dominant, secondary, accent), with realistic product mockups for each system and color codes ready to copy in one click.",
         "faq.q2": "What are the site's features?",
         "faq.a2": "Ready-made color systems with matching images, copying codes in <span dir=\"ltr\">HEX / RGB / HSL</span> formats, exporting a system to your projects, a contrast checker following <span dir=\"ltr\">WCAG</span> standards, color-blindness simulation, extracting colors from any image, a color library with a color wheel, and a responsive design that works on mobile and desktop.",
         "faq.q3": "Is the site free or paid?",
@@ -123,8 +124,8 @@
 
         "footer.nav_aria": "Footer links",
         "footer.client_link": "About the Client",
-        "footer.about": "An interactive Arabic reference for exploring and applying harmonious color systems in the 60% / 30% / 10% ratio, for <span dir=\"ltr\">ZiadBasha</span>.",
-        "footer.copyright": "© 2026 <span dir=\"ltr\">Color palettes</span>. All rights reserved.",
+        "footer.about": "Taif (Color Palettes): an interactive Arabic reference for exploring and applying harmonious color systems in the 60% / 30% / 10% ratio, for <span dir=\"ltr\">ZiadBasha</span>.",
+        "footer.copyright": "© 2026 <span dir=\"ltr\">Taif</span>. All rights reserved.",
         "footer.dev": "Website developed by <span dir=\"ltr\">ZiadBasha</span>",
         "lang.label": "Language",
 
