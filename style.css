@@ -962,3 +962,7 @@ body.is-lightbox-open { overflow: hidden; }
 .theme-toggle[aria-pressed="true"] .theme-switch { justify-content: flex-end; background: var(--c-accent); box-shadow: 0 0 0 1px var(--ink-soft); }
 .theme-toggle[aria-pressed="true"] .theme-switch::before { background: var(--c-on-accent); }
 @media (max-width: 600px) { .theme-toggle { margin-inline: auto; } }
+
+/* ---------- 26) بطاقة الانتقال إلى المدونة (تعيد استخدام تنسيق بطاقة المكتبة) ---------- */
+.blog-cta-section { padding-top: 0; }
+@media (max-width: 600px) { .blog-cta-section { padding-top: 0; } }
