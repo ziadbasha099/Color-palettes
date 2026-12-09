@@ -18,7 +18,11 @@
         "skip.main": "Skip to content",
         "theme.dark_mode": "Dark mode",
 
+        "nav.blog": "Blog",
+        "meta.title_blog": "Color Blog — Taif Color Palettes",
+        "meta.description_blog": "Taif color blog: articles on RGB, HEX, HSL, CMYK, warm and cool colors, and color psychology in design.",
         "nav.home_aria": "Taif — Home",
+        
         "nav.aria": "Main navigation",
         "nav.home": "Home",
         "nav.rule": "60/30/10 Rule",
