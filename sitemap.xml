@@ -6,6 +6,12 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://color-palettes-seven.vercel.app/blog.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://color-palettes-seven.vercel.app/library.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
