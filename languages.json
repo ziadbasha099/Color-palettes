@@ -323,7 +323,13 @@
         "#5E6266": "Dark Gray",
         "#1A1E1D": "Black",
         "#E19AA6": "Dusty Rose",
-        "#FAF0EA": "Shell"
+        "#FAF0EA": "Shell",
+        "#EEF2F6": "Frost White",
+        "#3DF5A6": "Aurora Green",
+        "#1393CB": "Mediterranean Blue",
+        "#5D2C15": "Rust",
+        "#FFFFFF": "Pure White"
+        
       }
     }
   }
