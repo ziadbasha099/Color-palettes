@@ -107,6 +107,10 @@
         "cta.text": "Search any color by name or code, browse thirty ready-made colors, and build your own with the color wheel.",
         "cta.button": "Open the color library",
 
+        "blog_cta.title": "Taif Blog",
+        "blog_cta.text": "Simple Arabic articles on RGB, HEX, HSL and CMYK, warm and cool colors, and the effect of colors in design.",
+        "blog_cta.button": "Read the articles",
+
         "client.eyebrow": "Project owner",
         "client.avatar_alt": "Profile picture",
         "client.text": "Interested in color coordination and building balanced visual systems for products and brands. His visual style rests on three foundations: a considered color distribution using the 60/30/10 rule, presenting the product in a realistic context, and clear contrast that guarantees comfortable reading however the colors change.",
@@ -289,6 +293,27 @@
           "product_example": "Women's perfume (HEAR EVERY DETAIL)",
           "description": "A perfume advert with a calm, attractive design.",
           "colors": ["Dusty Rose", "Shell", "Sky Blue"]
+        },
+        "0b1426-eef2f6-3df5a6": {
+          "title": "Glass cabins under the aurora in polar night and aurora green tones",
+          "short_name": "Polar Night • Frost White • Aurora Green",
+          "product_example": "Nordic glass cabins (NORDLYS)",
+          "description": "An advert for panoramic glass cabins under the northern lights, built on the depth of the polar night and the clarity of frost white with a pulse of aurora green to highlight the details.",
+          "colors": ["Polar Night", "Frost White", "Aurora Green"]
+        },
+        "ddcaad-5d2c15-1393cb": {
+          "title": "Boat cruises in sand, rust brown and Mediterranean blue tones",
+          "short_name": "Sand • Rust Brown • Mediterranean Blue",
+          "product_example": "Coastal boat tours (BARCHE PROCIDA)",
+          "description": "An advert for calm sea trips built on the warmth of sand and the rusty brown of the wooden boat, with a touch of Mediterranean blue to convey motion and clarity.",
+          "colors": ["Sand", "Rust Brown", "Mediterranean Blue"]
+        },
+        "0e7c7b-f3ebdd-ff2e7e": {
+          "title": "Turquoise and cream with a vivid pink accent",
+          "short_name": "Turquoise • Cream • Vivid Pink",
+          "product_example": "Skincare products (LAMSA Glow)",
+          "description": "An advert for skincare products built on the calm of turquoise and the softness of cream with a vivid pink pulse to highlight the product and details.",
+          "colors": ["Turquoise", "Cream", "Vivid Pink"]
         }
       },
       "library_colors": {
