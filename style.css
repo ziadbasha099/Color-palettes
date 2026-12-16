@@ -590,7 +590,15 @@ body.is-lightbox-open { overflow: hidden; }
 .extract-error { padding: 10px 14px; border-radius: var(--radius-sm); background: #FEE2E2; color: #991B1B; font-weight: 600; font-size: 14px; }
 
 .extract-preview-figure { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.extract-preview { width: 100%; max-height: 360px; object-fit: contain; border-radius: var(--radius-lg); border: 1px solid var(--c-secondary-line); background: var(--surface-low); }
+.pick-stage { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+.pick-marker { position: absolute; width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #111827; transform: translate(-50%, -50%); pointer-events: none; }
+.pick-hint { margin: 0; text-align: center; font-size: 13px; color: var(--ink-soft); }
+.pick-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-low); }
+.pick-result[hidden] { display: none; }
+.pick-loupe, .pick-chip { width: 88px; height: 88px; border-radius: var(--radius-md); border: 1px solid var(--line); }
+.pick-chip { width: 48px; height: 48px; }
+.pick-code { font-family: monospace; font-weight: 700; }
+.extract-preview { display: block; max-width: 100%; max-height: 480px; cursor: crosshair; touch-action: none; user-select: none; border-radius: var(--radius-lg); border: 1px solid var(--c-secondary-line); background: var(--surface-low); }
 .extract-preview-figure .figure-caption { overflow-wrap: anywhere; }
 
 .extract-results { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
@@ -601,9 +609,9 @@ body.is-lightbox-open { overflow: hidden; }
 .extract-swatches { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 
 /* محاكاة عمى الألوان على نتائج الاستخراج والصورة المرفوعة */
-.extract[data-cvd="protanopia"] :is(.extract-preview, .extract-bar, .swatch) { filter: url(#cvd-protanopia); }
-.extract[data-cvd="deuteranopia"] :is(.extract-preview, .extract-bar, .swatch) { filter: url(#cvd-deuteranopia); }
-.extract[data-cvd="tritanopia"] :is(.extract-preview, .extract-bar, .swatch) { filter: url(#cvd-tritanopia); }
+.extract[data-cvd="protanopia"] :is(.extract-preview, .pick-loupe, .pick-chip, .extract-bar, .swatch) { filter: url(#cvd-protanopia); }
+.extract[data-cvd="deuteranopia"] :is(.extract-preview, .pick-loupe, .pick-chip, .extract-bar, .swatch) { filter: url(#cvd-deuteranopia); }
+.extract[data-cvd="tritanopia"] :is(.extract-preview, .pick-loupe, .pick-chip, .extract-bar, .swatch) { filter: url(#cvd-tritanopia); }
 
 @media (max-width: 1024px) {
   .extract-card { grid-template-columns: 1fr; padding: var(--space-4); }

@@ -57,16 +57,13 @@
 
   /* ثوابت استخراج الألوان من الصور */
   const BYTES_PER_MEGABYTE = 1024 * 1024;
-  const MAX_UPLOAD_MEGABYTES = 4;
+  const MAX_UPLOAD_MEGABYTES = 5;
   const MAX_UPLOAD_BYTES = MAX_UPLOAD_MEGABYTES * BYTES_PER_MEGABYTE;
   const ACCEPTED_IMAGE_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
-  const SAMPLE_MAX_DIMENSION = 120;       // أكبر بعد للصورة المصغّرة المحلَّلة (يكفي للدقة ويحفظ السرعة)
-  const OPAQUE_ALPHA_MIN = 125;           // البكسلات الأشفّ من هذا تُتجاهل
-  const RGBA_CHANNELS = 4;
-  const EXTRACT_COUNT_OPTIONS = Object.freeze([4, 6, 8, 10]);
-  const DEFAULT_EXTRACT_COUNT = 6;
+  const SAMPLE_MAX_DIMENSION = 600;       // أكبر بعد للصورة المحلَّلة (دقة أعلى مع سرعة مقبولة)
+  const EXTRACT_COUNT_OPTIONS = Object.freeze([4, 6, 8, 10, 12, 16]);
+  const DEFAULT_EXTRACT_COUNT = 8;
   const SHARE_DECIMALS = 1;
-  const REFINE_ITERATIONS = 6;            // جولات k-means لصقل مراكز Median Cut (ألوان أنقى)
   const MIN_LABELED_SHARE = 0.08;         // أصغر نسبة يُكتب نصها داخل شريط النسب
 
   /** أوضاع محاكاة عمى الألوان؛ المفتاح يطابق data-cvd في CSS ومعرّف الفلتر cvd-* في index.html. */
@@ -535,142 +532,6 @@
       `${secondary} ${secondaryStart}% ${accentStart}%, ${accent} ${accentStart}% 100%)`;
   }
 
-  /* ---------- استخراج الألوان الغالبة (Median Cut) ---------- */
-
-  /**
-   * يجمع البكسلات المعتمة من بيانات RGBA كمصفوفات [r, g, b].
-   * @param {ArrayLike<number>} rgbaData بيانات ImageData (4 قنوات لكل بكسل)
-   * @returns {number[][]}
-   */
-  function collectOpaquePixels(rgbaData) {
-    const pixels = [];
-    for (let offset = 0; offset + RGBA_CHANNELS <= rgbaData.length; offset += RGBA_CHANNELS) {
-      if (rgbaData[offset + 3] >= OPAQUE_ALPHA_MIN) {
-        pixels.push([rgbaData[offset], rgbaData[offset + 1], rgbaData[offset + 2]]);
-      }
-    }
-    return pixels;
-  }
-
-  /**
-   * القناة الأوسع مدى داخل مجموعة بكسلات.
-   * @param {number[][]} bucket
-   * @returns {{ channel: number, range: number }}
-   */
-  function widestChannel(bucket) {
-    let best = { channel: 0, range: -1 };
-    for (let channel = 0; channel < 3; channel += 1) {
-      let min = RGB_CHANNEL_MAX;
-      let max = 0;
-      bucket.forEach((pixel) => {
-        if (pixel[channel] < min) min = pixel[channel];
-        if (pixel[channel] > max) max = pixel[channel];
-      });
-      if (max - min > best.range) best = { channel, range: max - min };
-    }
-    return best;
-  }
-
-  /**
-   * يقسم المجموعة نصفين عند وسيط القناة الأوسع مدى.
-   * @param {number[][]} bucket
-   * @param {number} channel
-   * @returns {[number[][], number[][]]}
-   */
-  function splitBucket(bucket, channel) {
-    const sorted = [...bucket].sort((a, b) => a[channel] - b[channel]);
-    const middle = Math.floor(sorted.length / 2);
-    return [sorted.slice(0, middle), sorted.slice(middle)];
-  }
-
-  /**
-   * يختار أكبر مجموعة قابلة للتقسيم (أكثر من بكسل ولها تدرّج لوني).
-   * @param {Array<{ pixels: number[][], channel: number, range: number }>} buckets
-   * @returns {number} الفهرس أو -1
-   */
-  function pickBucketToSplit(buckets) {
-    let bestIndex = -1;
-    buckets.forEach((bucket, index) => {
-      const isSplittable = bucket.pixels.length > 1 && bucket.range > 0;
-      if (isSplittable && (bestIndex < 0 || bucket.pixels.length > buckets[bestIndex].pixels.length)) bestIndex = index;
-    });
-    return bestIndex;
-  }
-
-  /**
-   * يستخرج الألوان الأبرز من بيانات صورة بخوارزمية Median Cut.
-   * @param {ArrayLike<number>} rgbaData بيانات RGBA
-   * @param {number} [count=DEFAULT_EXTRACT_COUNT] عدد الألوان المطلوب (صحيح ≥ 1)
-   * @returns {Array<{ hex: string, share: number }>} مرتّبة تنازلياً بالحصة (0..1)؛ قد تقلّ عن count للصور قليلة الألوان
-   * @throws {Error} إذا كانت المدخلات غير صالحة أو الصورة شفافة بالكامل
-   * @example extractDominantColors(imageData.data, 5); // [{ hex: '#1B46C2', share: 0.41 }, ...]
-   */
-  function extractDominantColors(rgbaData, count = DEFAULT_EXTRACT_COUNT) {
-    if (!rgbaData || typeof rgbaData.length !== 'number') throw new Error('بيانات الصورة غير صالحة');
-    if (!Number.isInteger(count) || count < 1) throw new Error('عدد الألوان يجب أن يكون عدداً صحيحاً موجباً');
-    const pixels = collectOpaquePixels(rgbaData);
-    if (pixels.length === 0) throw createCodedError('TRANSPARENT', 'الصورة شفافة بالكامل ولا تحتوي ألواناً');
-
-    const makeBucket = (bucketPixels) => ({ pixels: bucketPixels, ...widestChannel(bucketPixels) });
-    const buckets = [makeBucket(pixels)];
-    while (buckets.length < count) {
-      const index = pickBucketToSplit(buckets);
-      if (index < 0) break;
-      const [lower, upper] = splitBucket(buckets[index].pixels, buckets[index].channel);
-      buckets.splice(index, 1, makeBucket(lower), makeBucket(upper));
-    }
-    const seeds = buckets.map((bucket) => averageBucket(bucket.pixels));
-    return refineClusters(pixels, seeds)
-      .map((cluster) => ({ hex: rgbToHex({ r: cluster.center[0], g: cluster.center[1], b: cluster.center[2] }), share: cluster.size / pixels.length }))
-      .sort((a, b) => b.share - a.share);
-  }
-
-  /**
-   * متوسط قنوات المجموعة.
-   * @param {number[][]} bucket غير فارغة
-   * @returns {number[]} [r, g, b]
-   */
-  function averageBucket(bucket) {
-    const sums = bucket.reduce((total, pixel) => [total[0] + pixel[0], total[1] + pixel[1], total[2] + pixel[2]], [0, 0, 0]);
-    return sums.map((sum) => sum / bucket.length);
-  }
-
-  /**
-   * فهرس أقرب مركز لبكسل (مسافة مربعة في RGB).
-   * @param {number[]} pixel
-   * @param {number[][]} centers
-   * @returns {number}
-   */
-  function nearestCenterIndex(pixel, centers) {
-    let bestIndex = 0;
-    let bestDistance = Infinity;
-    centers.forEach((center, index) => {
-      const distance = (pixel[0] - center[0]) ** 2 + (pixel[1] - center[1]) ** 2 + (pixel[2] - center[2]) ** 2;
-      if (distance < bestDistance) { bestDistance = distance; bestIndex = index; }
-    });
-    return bestIndex;
-  }
-
-  /**
-   * يصقل المراكز بجولات k-means: Median Cut يقسم بالعدد فقط فيخلط ألواناً متباعدة،
-   * وهذا الصقل يعيد كل بكسل لأقرب مركز فتصبح الألوان نقية وحصصها دقيقة.
-   * @param {number[][]} pixels
-   * @param {number[][]} seeds مراكز البداية
-   * @returns {Array<{ center: number[], size: number }>} العناقيد غير الفارغة فقط
-   */
-  function refineClusters(pixels, seeds) {
-    let centers = seeds;
-    let sizes = [];
-    for (let round = 0; round < REFINE_ITERATIONS; round += 1) {
-      const groups = centers.map(() => []);
-      pixels.forEach((pixel) => groups[nearestCenterIndex(pixel, centers)].push(pixel));
-      const kept = groups.filter((group) => group.length > 0);
-      centers = kept.map(averageBucket);
-      sizes = kept.map((group) => group.length);
-    }
-    return centers.map((center, index) => ({ center, size: sizes[index] }));
-  }
-
   /**
    * يتحقق من ملف الصورة المرفوع (النوع والحجم).
    * @param {{ type: string, size: number }|null|undefined} file
@@ -1044,6 +905,7 @@
     canvas.height = height;
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw createCodedError('NO_CANVAS', 'المتصفح لا يدعم معالجة الصور');
+    context.imageSmoothingEnabled = false;   // أخذ عيّنات دون خلط يُبقي الألوان الأصلية
     context.drawImage(image, 0, 0, width, height);
     return context.getImageData(0, 0, width, height).data;
   }
@@ -1119,6 +981,19 @@
     };
 
     const lazyLoader = createLazyImageLoader();
+    const picker = global.ColorPicker.createImagePicker({
+      image: dom.extractPreview,
+      marker: document.getElementById('pick-marker'),
+      panel: document.getElementById('pick-result'),
+      loupe: document.getElementById('pick-loupe'),
+      chip: document.getElementById('pick-chip'),
+      code: document.getElementById('pick-code'),
+      button: document.getElementById('pick-copy'),
+    }, {
+      toHex: global.ColorExtract.toHex,
+      formatCode: (hex) => formatColor(hex, state.colorFormat),
+      onCopy: (hex) => copyColorCode({ hex }),
+    });
     const state = {
       gridVisibleCount: GRID_INITIAL_VISIBLE,
       /** @type {Palette[]} */ basePalettes: [],     // النسخة العربية الأصلية من JSON
@@ -1811,6 +1686,7 @@
      */
     function renderExtractedColors() {
       const { extractedColors } = state;
+      picker.refresh();
       if (extractedColors.length === 0) return;
       dom.extractBar.replaceChildren();
       dom.extractSwatches.replaceChildren();
@@ -1838,7 +1714,7 @@
     /** يستخرج الألوان من آخر صورة محمّلة بالعدد المختار ويعرضها. */
     function runExtraction() {
       if (!state.extractedPixels) return;
-      const colors = extractDominantColors(state.extractedPixels, state.extractCount);
+      const colors = global.ColorExtract.extractDominantColors(state.extractedPixels, state.extractCount);
       state.extractedColors = colors;
       dom.extractResults.hidden = false;
       renderExtractedColors();
@@ -1886,8 +1762,9 @@
       try {
         validateImageFile(file);
         url = URL.createObjectURL(file);
-        const pixels = readImagePixels(await loadImageElement(url));
-        state.extractedPixels = pixels;
+        const image = await loadImageElement(url);
+        state.extractedPixels = readImagePixels(image);
+        picker.load(image);
         showPreview(url, file.name);
         url = '';                       // انتقلت ملكية الرابط إلى showPreview
         runExtraction();
@@ -2107,7 +1984,7 @@
     buildProportionGradient, normalizePalette, normalizePalettes, fetchPalettes,
     getWcagLevel, buildContrastReport, rgbToHsl, formatColor,
     buildScssSnippet, buildTailwindSnippet, buildJsonSnippet,
-    extractDominantColors, validateImageFile, formatShare,
+    validateImageFile, formatShare,
     EXPORT_FORMATS, COLOR_FORMATS, CVD_MODES, MAX_UPLOAD_BYTES,
     MIN_TEXT_CONTRAST, AAA_MIN_RATIO, AA_MIN_RATIO,
   };

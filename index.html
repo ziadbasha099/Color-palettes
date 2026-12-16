@@ -376,7 +376,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <div class="container">
         <header class="section-head">
           <h2 data-i18n="extract.title">استخراج الألوان من صورة</h2>
-          <p data-i18n="extract.lead">ارفع صورة (حتى 4 ميجابايت) لنستخرج ألوانها الأبرز. المعالجة تتم بالكامل داخل متصفحك ولا تُرسل الصورة إلى أي خادم.</p>
+          <p data-i18n="extract.lead">ارفع صورة (حتى 5 ميجابايت) لنستخرج ألوانها الأبرز. المعالجة تتم بالكامل داخل متصفحك ولا تُرسل الصورة إلى أي خادم.</p>
         </header>
 
         <article class="card extract-card" id="extract-panel">
@@ -384,13 +384,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <label class="dropzone" id="extract-dropzone" for="extract-file">
               <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
               <strong data-i18n="extract.drop_title">اسحب الصورة هنا أو اضغط للاختيار</strong>
-              <span class="dropzone-hint" data-i18n="extract.drop_hint">JPG · PNG · WebP · GIF — بحد أقصى 4 ميجابايت</span>
+              <span class="dropzone-hint" data-i18n="extract.drop_hint">JPG · PNG · WebP · GIF — بحد أقصى 5 ميجابايت</span>
               <input class="visually-hidden" type="file" id="extract-file" accept="image/jpeg,image/png,image/webp,image/gif">
             </label>
             <p class="extract-error" id="extract-error" role="alert" hidden></p>
 
             <figure class="extract-preview-figure" id="extract-preview-figure" hidden>
-              <img class="extract-preview" id="extract-preview" alt="الصورة المرفوعة" data-i18n-attr="alt:extract.preview_alt">
+              <div class="pick-stage" dir="ltr">
+                <img class="extract-preview" id="extract-preview" alt="الصورة المرفوعة" data-i18n-attr="alt:extract.preview_alt" tabindex="0" draggable="false" aria-describedby="pick-hint">
+                <span class="pick-marker" id="pick-marker" aria-hidden="true" hidden></span>
+              </div>
+              <p class="pick-hint" id="pick-hint" data-i18n="extract.pick_hint">اضغط على أي مكان في الصورة لمعرفة لونه</p>
+              <div class="pick-result" id="pick-result" hidden>
+                <canvas class="pick-loupe" id="pick-loupe" width="88" height="88" aria-hidden="true"></canvas>
+                <span class="pick-chip" id="pick-chip" aria-hidden="true"></span>
+                <output class="pick-code" id="pick-code" dir="ltr"></output>
+                <button class="btn btn-ghost" type="button" id="pick-copy" data-i18n="extract.pick_copy">نسخ الكود</button>
+              </div>
               <figcaption id="extract-file-name" class="figure-caption" dir="ltr"></figcaption>
             </figure>
           </div>
@@ -581,6 +591,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   </div>
 
   <!-- ملاحظة: طبقة معاينة الصورة بكامل الشاشة تُنشأ ديناميكياً من script.js -->
+  <script src="color-tools.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
