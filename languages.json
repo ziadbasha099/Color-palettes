@@ -70,6 +70,7 @@
         "showcase.mini_card_title": "Card title",
         "showcase.mini_card_text": "A simple descriptive text on the secondary surface.",
         "showcase.copy_three": "Copy the three codes",
+        "showcase.download_png": "Download palette PNG",
         "showcase.product_prefix": "Product: {product}",
         "showcase.preview": "Preview",
         "showcase.preview_dialog": "Image preview",
@@ -147,6 +148,8 @@
         "toast.copied": "Code copied:",
         "toast.copied_many": "Codes copied:",
         "toast.copied_format": "{label} copied",
+        "toast.downloaded": "Palette image downloaded",
+        "toast.download_failed": "Could not download the image, please try again",
         "toast.copy_failed": "Copy failed, please copy the code manually",
         "toast.image_failed": "The image failed to load, check its name in the images folder",
 

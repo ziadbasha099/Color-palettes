@@ -960,6 +960,7 @@
       simLabel: document.getElementById('sim-banner-label'),
       simStopButton: document.getElementById('sim-stop-btn'),
       copyAllButton: document.getElementById('copy-all-btn'),
+      downloadButton: document.getElementById('download-png-btn'),
       miniButton: document.getElementById('mini-ui-btn'),
       navToggle: document.getElementById('nav-toggle'),
       nav: document.getElementById('main-nav'),
@@ -993,6 +994,13 @@
       toHex: global.ColorExtract.toHex,
       formatCode: (hex) => formatColor(hex, state.colorFormat),
       onCopy: (hex) => copyColorCode({ hex }),
+    });
+    const imageExporter = global.PaletteImage.createExporter({
+      doc: document,
+      loadImage: loadImageElement,
+      pickTextColor: pickReadableOn,
+      toRgb: hexToRgb,
+      logger: console,
     });
     const state = {
       gridVisibleCount: GRID_INITIAL_VISIBLE,
@@ -1834,6 +1842,27 @@
       });
     }
 
+    /** ينزّل النظام النشط كصورة PNG، ويمنع النقر المتكرر أثناء التجهيز. */
+    async function downloadActivePalette() {
+      const palette = getActivePalette();
+      if (!palette) return;
+      dom.downloadButton.disabled = true;
+      try {
+        await imageExporter.download({
+          palette,
+          imageUrl: getImageUrl(palette),
+          direction: dom.root.dir === 'ltr' ? 'ltr' : 'rtl',
+          siteUrl: document.querySelector('link[rel="canonical"]')?.href,
+        });
+        showToast(translate('toast.downloaded', 'تم تنزيل صورة النمط'));
+      } catch (downloadError) {
+        log.error('فشل تنزيل صورة النمط:', downloadError);
+        showToast(translate('toast.download_failed', 'تعذّر تنزيل الصورة، حاول مجدداً'), true);
+      } finally {
+        dom.downloadButton.disabled = false;
+      }
+    }
+
     /** تسمية زر قائمة الجوال حسب حالتها (مفتوحة/مغلقة) وبلغة الصفحة. */
     function syncNavToggleLabel() {
       const isOpen = dom.nav.classList.contains('is-open');
@@ -1946,6 +1975,7 @@
       dom.image.addEventListener('error', handleShowcaseImageError);
       dom.moreButton?.addEventListener('click', showMoreCards);
       bindCopyButtons();
+      dom.downloadButton.addEventListener('click', downloadActivePalette);
       bindPreview();
       bindSettingsMenu();
       bindExtraction();

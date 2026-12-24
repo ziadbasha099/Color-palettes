@@ -103,6 +103,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <!-- أيقونات SVG مشتركة -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0-4.500-4.500M12 16l4.500-4.500M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M17 7 7 17M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -348,6 +349,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             </div>
 
             <div class="showcase-actions">
+              <button class="btn btn-accent" type="button" id="download-png-btn">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+                <span data-i18n="showcase.download_png">تنزيل النمط PNG</span>
+              </button>
               <button class="btn btn-ghost" type="button" id="copy-all-btn">
                 <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
                 <span data-i18n="showcase.copy_three">نسخ الأكواد الثلاثة</span>
@@ -592,6 +597,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   <!-- ملاحظة: طبقة معاينة الصورة بكامل الشاشة تُنشأ ديناميكياً من script.js -->
   <script src="color-tools.js"></script>
+  <script src="export-image.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
