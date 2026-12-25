@@ -30,7 +30,8 @@
   const TOAST_DURATION_MS = 2200;
   const COPIED_FLASH_MS = 1400;
   const IMAGE_SWAP_MS = 220;
-  const REVEAL_THRESHOLD = 0.12;
+  const REVEAL_THRESHOLD = 0;             // أي جزء ظاهر يكفي، فالأقسام الطويلة لا تبلغ نسبة مئوية أبداً
+  const REVEAL_ROOT_MARGIN = '0px 0px -48px 0px'; // تأخير بسيط حتى يُرى أثر الظهور
   const LAZY_ROOT_MARGIN = '240px 0px'; // يبدأ تحميل الصورة قبل ظهورها بقليل
   const STORAGE_KEY = 'color-palettes:active';
   const PALETTES_URL = 'color palettes.json';
@@ -1904,7 +1905,7 @@
           entry.target.classList.add('is-visible');
           observer.unobserve(entry.target);
         });
-      }, { threshold: REVEAL_THRESHOLD });
+      }, { threshold: REVEAL_THRESHOLD, rootMargin: REVEAL_ROOT_MARGIN });
       document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
     }
 

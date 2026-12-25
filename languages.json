@@ -319,6 +319,27 @@
           "product_example": "Skincare products (LAMSA Glow)",
           "description": "An advert for skincare products built on the calm of turquoise and the softness of cream with a vivid pink pulse to highlight the product and details.",
           "colors": ["Turquoise", "Cream", "Vivid Pink"]
+        },
+        "013230-f3ebdd-ff5a1f": {
+          "title": "Cinder Roasters color palette",
+          "short_name": "Cinder • Teal • Orange",
+          "product_example": "Specialty coffee beans",
+          "description": "A warm palette for a specialty roastery that pairs a deep teal background with cream lettering and vibrant orange accents.",
+          "colors": ["Dark Teal", "Cream", "Orange"]
+        },
+        "173c31-ede2ce-c9e66e": {
+          "title": "Wildline Landscapes color palette",
+          "short_name": "Wildline • Forest • Lime",
+          "product_example": "Architectural garden design",
+          "description": "An organic landscaping palette that combines deep forest green, sandstone surfaces and crisp lime touches.",
+          "colors": ["Forest Green", "Sandstone", "Lime"]
+        },
+        "171719-f2eadd-ff552e": {
+          "title": "Solidline Renovation color palette",
+          "short_name": "Solidline • Charcoal • Orange",
+          "product_example": "Architectural home extensions",
+          "description": "A high-contrast renovation palette that combines a dark charcoal structure, warm cream text and bright orange call-to-action buttons.",
+          "colors": ["Charcoal", "Cream", "Bright Orange"]
         }
       },
       "library_colors": {
